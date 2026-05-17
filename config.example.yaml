@@ -1,0 +1,137 @@
+# Calendar Intelligence Analyzer — Configuration
+# ================================================
+# Copy this file to config.yaml and fill in your details.
+# config.yaml is gitignored and will never be committed.
+#
+# On first run, Claude will ask you what type of "Organization Intelligence"
+# you want — e.g., investor research, prospect research, partner analysis.
+# Your answers populate the `intelligence` section below.
+
+# ─── Your Identity ───────────────────────────────────────────────
+# The calendar owner's name — excluded from attendee/persona lists
+calendar_owner: "Your Name"
+
+# Your company name — used to identify internal meetings
+company_name: "Your Company"
+
+# Your company's email domain (without @)
+company_domain: "yourcompany.com"
+
+# ─── Team Members ────────────────────────────────────────────────
+# People from your company to exclude from external persona tracking.
+team_members:
+  - "Team Member 1"
+  - "Team Member 2"
+  # Add all team members here
+
+# ─── Highlighted Organizations ───────────────────────────────────
+# Organizations you have an existing relationship with that deserve
+# special visual treatment (gold border in timeline visualizations).
+# Examples: existing investors, current clients, strategic partners.
+highlighted_orgs:
+  - name: "Example Partner A"
+    label: "Existing investor"   # Why this org is highlighted
+  - name: "Example Partner B"
+    label: "Strategic partner"
+  # Add all highlighted orgs here
+
+# ─── Known Aliases ───────────────────────────────────────────────
+# Short names, abbreviations, or common misspellings that should
+# resolve to a canonical organization name during fuzzy matching.
+known_aliases:
+  # Examples:
+  # "Short": "Full Organization Name"
+  # "Abbrev": "Full Fund Name LP"
+  "Example Alias": "Example Full Organization Name"
+
+# ─── Organization Intelligence ───────────────────────────────────
+# This is the core research feature. When you meet with a new org that
+# matches `trigger_categories`, Claude will automatically research it
+# and populate org_research.csv.
+#
+# On first run, Claude asks: "What kind of organization intelligence
+# do you want per meeting?" Your answer shapes this section.
+#
+# Examples:
+#   - A startup CEO fundraising → "Investor Intelligence" (AUM, check size, portfolio)
+#   - A sales lead → "Prospect Intelligence" (revenue, headcount, tech stack)
+#   - A BD manager → "Partner Intelligence" (market position, integration potential)
+#   - A recruiter → "Company Intelligence" (culture, growth, eng team size)
+
+intelligence:
+  # What to call this feature in the UI and notes
+  name: "Organization Intelligence"
+
+  # Which org categories trigger automatic research
+  # (orgs matching these categories get researched when first encountered)
+  trigger_categories:
+    - "investor"
+    - "fund"
+    # Add categories that should trigger research
+
+  # Categories to SKIP (never research these)
+  skip_categories:
+    - "internal"
+    - "personal"
+    - "accounting"
+    - "legal"
+
+  # Fields to research for each triggered org.
+  # Claude will look these up and store them in org_research.csv.
+  # Customize these based on what intelligence matters to you.
+  research_fields:
+    - field: "size"
+      description: "Organization size metric (AUM for funds, revenue for companies, headcount, etc.)"
+    - field: "focus_areas"
+      description: "Primary areas of focus or expertise"
+    - field: "relevance"
+      description: "How relevant is this org to your company's industry? (true/false)"
+    - field: "relevant_examples"
+      description: "Notable examples of their work in your industry"
+    - field: "typical_engagement"
+      description: "Typical engagement size or scope"
+    - field: "stage_focus"
+      description: "What stage/maturity they typically engage with"
+    - field: "notable_info"
+      description: "One-sentence key insight"
+
+# ─── Primary Filter Organizations ────────────────────────────────
+# Organizations that appear when the primary category filter is active
+# in the funnel visualization. This defines your "main focus" view.
+# For a fundraising CEO: VCs. For a sales lead: prospects. Etc.
+primary_filter:
+  label: "Primary"              # Filter checkbox label in vis/1
+  organizations:
+    - "Example Org A"
+    - "Example Org B"
+    # Add all primary-focus orgs here
+
+# ─── Meeting Categories ──────────────────────────────────────────
+# Rules for auto-categorizing meetings. Used by vis/2 (category timeline)
+# and vis/4 (breakdown chart).
+category_rules:
+  investor: ["venture", "capital", "fund", "partners"]
+  debt: ["debt", "credit", "loan", "lending"]
+  banking: ["bank", "finance", "treasury"]
+  legal: ["law", "legal", "attorney", "advocate"]
+  internal: []  # Matches company_name automatically
+  partnership: ["partnership", "strategic", "platform"]
+  personal: ["personal", "gym", "doctor", "dentist"]
+
+# ─── Visualization Settings ──────────────────────────────────────
+vis_defaults:
+  min_meetings: 2           # Minimum meetings to show an org row
+  primary_filter: true      # Default state of primary filter checkbox
+  last_meeting_days: 30     # Default "last meeting time" slider (days ago)
+
+# ─── Deal Categories (for vis/3 and vis/4) ───────────────────────
+# How organizations map to deal types for timeline and breakdown charts.
+deal_categories:
+  - name: "Category A"
+    color: "#22c55e"        # green
+  - name: "Category B"
+    color: "#3b82f6"        # blue
+  - name: "Category C"
+    color: "#a855f7"        # purple
+  - name: "Category D"
+    color: "#f97316"        # orange

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Analyzer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+
+        /* Steps */
+        .step {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 20px;
+            transition: opacity 0.3s;
+        }
+
+        .step.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .step-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #334155;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step.active .step-number {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        .step.done .step-number {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Calendar list */
+        .cal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .cal-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .cal-item:hover { border-color: #3b82f6; }
+
+        .cal-item.selected {
+            border-color: #3b82f6;
+            background: #1e3a5f;
+        }
+
+        .cal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .cal-name { font-weight: 500; font-size: 14px; flex: 1; }
+        .cal-role { font-size: 12px; color: #64748b; }
+        .cal-id { font-size: 11px; color: #475569; margin-top: 2px; }
+
+        /* Date range */
+        .date-row {
+            display: flex;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .date-field { flex: 1; }
+
+        .date-field label {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .presets {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .preset-btn {
+            padding: 6px 14px;
+            background: #334155;
+            border: none;
+            border-radius: 6px;
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .preset-btn:hover { background: #475569; color: #e2e8f0; }
+
+        /* Highlighted orgs input */
+        .highlight-input {
+            margin-top: 16px;
+        }
+
+        .highlight-input textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-family: inherit;
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .highlight-hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Analyze button */
+        .analyze-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #3b82f6;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-top: 8px;
+        }
+
+        .analyze-btn:hover { background: #2563eb; }
+        .analyze-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+        /* Progress */
+        .progress-container {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .progress-container.active { display: block; }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-message {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .progress-detail {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Results */
+        .results {
+            display: none;
+        }
+
+        .results.active { display: block; }
+
+        .result-files {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-file {
+            padding: 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #e2e8f0;
+            font-size: 13px;
+            transition: border-color 0.15s;
+        }
+
+        .result-file:hover { border-color: #3b82f6; }
+
+        .result-file .file-icon { font-size: 20px; margin-bottom: 6px; }
+        .result-file .file-name { font-weight: 500; }
+        .result-file .file-info { font-size: 11px; color: #64748b; margin-top: 4px; }
+
+        .vis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .vis-link {
+            display: block;
+            padding: 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #60a5fa;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.15s;
+        }
+
+        .vis-link:hover { border-color: #3b82f6; background: #1e3a5f; }
+        .vis-link .vis-desc { font-size: 12px; color: #64748b; margin-top: 4px; font-weight: 400; }
+
+        /* Past analyses */
+        .past-analyses {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .past-analyses h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #94a3b8;
+        }
+
+        .past-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .past-item-name { font-weight: 500; }
+        .past-item-meta { font-size: 12px; color: #64748b; }
+
+        .past-item-link {
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .error-msg {
+            background: #451a1a;
+            border: 1px solid #7f1d1d;
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: #fca5a5;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .error-msg.active { display: block; }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #334155;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>Calendar Analyzer</h1>
+        <p class="subtitle">Select a calendar and date range to analyze meeting patterns</p>
+
+        <!-- Step 1: Calendar Selection -->
+        <div class="step active" id="step1">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title">Choose a calendar</div>
+            </div>
+            <div id="calendarList" class="cal-list">
+                <div style="color:#64748b; font-size:13px;"><span class="loading-spinner"></span> Loading calendars...</div>
+            </div>
+        </div>
+
+        <!-- Step 2: Date Range -->
+        <div class="step disabled" id="step2">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title">Select date range</div>
+            </div>
+            <div class="date-row">
+                <div class="date-field">
+                    <label>From</label>
+                    <select id="startMonth"></select>
+                </div>
+                <div class="date-field">
+                    <label>To</label>
+                    <select id="endMonth"></select>
+                </div>
+            </div>
+            <div class="presets">
+                <button class="preset-btn" onclick="setPreset('6m')">Last 6 months</button>
+                <button class="preset-btn" onclick="setPreset('ytd')">Year to date</button>
+                <button class="preset-btn" onclick="setPreset('12m')">Last 12 months</button>
+                <button class="preset-btn" onclick="setPreset('all')">Max range</button>
+            </div>
+            <div class="highlight-input">
+                <label style="display:block; font-size:12px; color:#94a3b8; margin-bottom:6px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Highlighted Organizations (optional)</label>
+                <textarea id="highlightInput" placeholder="Enter org names to highlight, one per line (e.g. existing partners, key accounts)"></textarea>
+                <div class="highlight-hint">These will be visually highlighted in the analysis. You can leave this blank.</div>
+            </div>
+        </div>
+
+        <!-- Step 3: Analyze -->
+        <div class="step disabled" id="step3">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <div class="step-title">Run analysis</div>
+            </div>
+            <div id="analysisSummary" style="font-size:13px; color:#94a3b8; margin-bottom:12px;"></div>
+            <button class="analyze-btn" id="analyzeBtn" onclick="startAnalysis()">Analyze Calendar</button>
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+                <div class="progress-message" id="progressMessage"></div>
+                <div class="progress-detail" id="progressDetail"></div>
+            </div>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+
+        <!-- Step 4: Results -->
+        <div class="results" id="results">
+            <div class="step active">
+                <div class="step-header">
+                    <div class="step-number" style="background:#22c55e; color:#fff;">✓</div>
+                    <div class="step-title">Analysis Complete</div>
+                </div>
+                <div id="resultsMeta" style="font-size:13px; color:#94a3b8; margin-bottom:16px;"></div>
+                <div class="result-files" id="resultFiles"></div>
+                <h3 style="font-size:14px; font-weight:600; margin:16px 0 12px; color:#94a3b8;">Visualizations</h3>
+                <div class="vis-grid" id="visGrid"></div>
+            </div>
+        </div>
+
+        <!-- Past analyses -->
+        <div class="past-analyses" id="pastAnalyses" style="display:none;">
+            <h2>Previous Analyses</h2>
+            <div id="pastList"></div>
+        </div>
+    </div>
+
+    <script>
+        // ─── State ────────────────────────────────────────
+        let selectedCalendar = null;
+        let calendars = [];
+
+        // ─── Populate month dropdowns ─────────────────────
+        function populateMonths() {
+            const startSelect = document.getElementById('startMonth');
+            const endSelect = document.getElementById('endMonth');
+            const now = new Date();
+
+            const months = [];
+            for (let offset = -12; offset <= 12; offset++) {
+                const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+                const value = d.toISOString().slice(0, 7) + '-01'; // YYYY-MM-01
+                const label = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                months.push({ value, label, offset });
+            }
+
+            months.forEach(m => {
+                const opt1 = new Option(m.label, m.value);
+                const opt2 = new Option(m.label, m.value);
+                startSelect.add(opt1);
+                endSelect.add(opt2);
+            });
+
+            // Default: last 6 months
+            setPreset('6m');
+        }
+
+        function setPreset(preset) {
+            const startSelect = document.getElementById('startMonth');
+            const endSelect = document.getElementById('endMonth');
+            const now = new Date();
+            const options = Array.from(startSelect.options);
+
+            let startOffset, endOffset;
+            if (preset === '6m') { startOffset = -6; endOffset = 0; }
+            else if (preset === 'ytd') {
+                startOffset = -now.getMonth();
+                endOffset = 0;
+            }
+            else if (preset === '12m') { startOffset = -12; endOffset = 0; }
+            else if (preset === 'all') { startOffset = -12; endOffset = 12; }
+
+            const startDate = new Date(now.getFullYear(), now.getMonth() + startOffset, 1);
+            const endDate = new Date(now.getFullYear(), now.getMonth() + endOffset + 1, 0);
+            const startVal = startDate.toISOString().slice(0, 7) + '-01';
+            const endVal = endDate.toISOString().slice(0, 7) + '-01';
+
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].value <= startVal) startSelect.selectedIndex = i;
+            }
+            for (let i = options.length - 1; i >= 0; i--) {
+                if (options[i].value >= endVal) endSelect.selectedIndex = i;
+            }
+
+            updateSummary();
+        }
+
+        // ─── Load calendars ───────────────────────────────
+        async function loadCalendars() {
+            try {
+                const resp = await fetch('/api/calendars');
+                const data = await resp.json();
+                calendars = data.calendars || [];
+                renderCalendars();
+            } catch (e) {
+                document.getElementById('calendarList').innerHTML =
+                    '<div style="color:#fca5a5;">Failed to load calendars. Is the server running?</div>';
+            }
+        }
+
+        function renderCalendars() {
+            const list = document.getElementById('calendarList');
+            if (calendars.length === 0) {
+                list.innerHTML = '<div style="color:#64748b;">No calendars found.</div>';
+                return;
+            }
+            list.innerHTML = calendars.map((cal, i) => `
+                <div class="cal-item" onclick="selectCalendar(${i})" id="cal-${i}">
+                    <div class="cal-dot" style="background:${cal.backgroundColor || '#3b82f6'}"></div>
+                    <div style="flex:1;">
+                        <div class="cal-name">${cal.summary}${cal.primary ? ' <span style="color:#22c55e; font-size:11px;">PRIMARY</span>' : ''}</div>
+                        <div class="cal-id">${cal.id}</div>
+                    </div>
+                    <div class="cal-role">${cal.accessRole}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectCalendar(index) {
+            selectedCalendar = calendars[index];
+            // Update UI
+            document.querySelectorAll('.cal-item').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`cal-${index}`).classList.add('selected');
+            // Enable step 2 and 3
+            document.getElementById('step1').classList.add('done');
+            document.getElementById('step2').classList.remove('disabled');
+            document.getElementById('step2').classList.add('active');
+            document.getElementById('step3').classList.remove('disabled');
+            document.getElementById('step3').classList.add('active');
+            updateSummary();
+        }
+
+        function updateSummary() {
+            if (!selectedCalendar) return;
+            const start = document.getElementById('startMonth');
+            const end = document.getElementById('endMonth');
+            const startLabel = start.options[start.selectedIndex]?.text || '';
+            const endLabel = end.options[end.selectedIndex]?.text || '';
+            document.getElementById('analysisSummary').innerHTML =
+                `Analyze <strong>${selectedCalendar.summary}</strong> from <strong>${startLabel}</strong> to <strong>${endLabel}</strong>`;
+        }
+
+        // ─── Run analysis ─────────────────────────────────
+        async function startAnalysis() {
+            if (!selectedCalendar) return;
+
+            const btn = document.getElementById('analyzeBtn');
+            const progress = document.getElementById('progressContainer');
+            const errorMsg = document.getElementById('errorMsg');
+
+            btn.disabled = true;
+            btn.textContent = 'Analyzing...';
+            progress.classList.add('active');
+            errorMsg.classList.remove('active');
+
+            const highlightText = document.getElementById('highlightInput').value;
+            const highlightedOrgs = highlightText.split('\n')
+                .map(s => s.trim()).filter(Boolean);
+
+            const body = {
+                calendarId: selectedCalendar.id,
+                calendarName: selectedCalendar.summary,
+                startDate: document.getElementById('startMonth').value,
+                endDate: document.getElementById('endMonth').value,
+                highlightedOrgs,
+            };
+
+            try {
+                // Kick off analysis (returns immediately)
+                const resp = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                });
+                const kickoff = await resp.json();
+
+                if (kickoff.error) {
+                    errorMsg.textContent = kickoff.error;
+                    errorMsg.classList.add('active');
+                    btn.disabled = false;
+                    btn.textContent = 'Retry Analysis';
+                    return;
+                }
+
+                // Poll progress until done or error
+                await new Promise((resolve, reject) => {
+                    const pollInterval = setInterval(async () => {
+                        try {
+                            const progResp = await fetch('/api/progress');
+                            const prog = await progResp.json();
+                            document.getElementById('progressBar').style.width = prog.percent + '%';
+                            document.getElementById('progressMessage').textContent = prog.message;
+                            document.getElementById('progressDetail').textContent = prog.detail || '';
+
+                            if (prog.status === 'done') {
+                                clearInterval(pollInterval);
+                                resolve(prog);
+                            } else if (prog.status === 'error') {
+                                clearInterval(pollInterval);
+                                reject(new Error(prog.message));
+                            }
+                        } catch (e) { /* network blip, keep polling */ }
+                    }, 1500);
+                });
+
+                // Fetch final metadata from the analyses list
+                const analysesResp = await fetch('/api/analyses');
+                const analysesData = await analysesResp.json();
+                const analyses = analysesData.analyses || [];
+                const latest = analyses[analyses.length - 1];
+
+                if (latest) {
+                    showResults({ output_dir: latest.slug, metadata: latest });
+                }
+                btn.disabled = false;
+                btn.textContent = 'Re-analyze';
+
+            } catch (e) {
+                errorMsg.textContent = e.message || 'Request failed';
+                errorMsg.classList.add('active');
+                btn.disabled = false;
+                btn.textContent = 'Retry Analysis';
+            }
+        }
+
+        // ─── Show results ─────────────────────────────────
+        function showResults(result) {
+            const meta = result.metadata || {};
+            const slug = result.output_dir;
+
+            document.getElementById('results').classList.add('active');
+            document.getElementById('step3').classList.add('done');
+
+            document.getElementById('resultsMeta').innerHTML =
+                `${meta.meetings_count || 0} meetings · ${meta.organizations_count || 0} organizations · ${meta.personas_count || 0} personas · Analyzed ${new Date(meta.analyzed_at).toLocaleDateString()}`;
+
+            const files = [
+                { name: 'meetings.csv', icon: '📊', info: `${meta.meetings_count} rows` },
+                { name: 'personas.csv', icon: '👤', info: `${meta.personas_count} people` },
+                { name: 'organizations.csv', icon: '🏢', info: `${meta.organizations_count} orgs` },
+                { name: 'org_research.csv', icon: '🔬', info: 'Organization intelligence' },
+                { name: 'notes.md', icon: '📝', info: 'Analysis notes' },
+                { name: 'raw_events.json', icon: '📁', info: 'Raw API data' },
+            ];
+
+            document.getElementById('resultFiles').innerHTML = files.map(f => `
+                <a class="result-file" href="/outputs/${slug}/${f.name}" target="_blank">
+                    <div class="file-icon">${f.icon}</div>
+                    <div class="file-name">${f.name}</div>
+                    <div class="file-info">${f.info}</div>
+                </a>
+            `).join('');
+
+            const visNames = [
+                { id: '1-escalation-timeline', name: 'Escalation Timeline', desc: 'Relationship escalation tracking' },
+                { id: '2-category-timeline', name: 'Category Timeline', desc: 'Meeting types over time' },
+                { id: '3-deal-timeline', name: 'Deal Timeline', desc: 'Relationship Gantt chart' },
+                { id: '4-category-breakdown', name: 'Category Breakdown', desc: 'Meeting category breakdown' },
+            ];
+
+            document.getElementById('visGrid').innerHTML = visNames
+                .filter(v => (meta.visualizations || []).includes(v.id))
+                .map(v => `
+                    <a class="vis-link" href="/outputs/${slug}/vis/${v.id}/index.html" target="_blank">
+                        ${v.name}
+                        <div class="vis-desc">${v.desc}</div>
+                    </a>
+                `).join('');
+
+            loadPastAnalyses();
+        }
+
+        // ─── Past analyses ────────────────────────────────
+        async function loadPastAnalyses() {
+            try {
+                const resp = await fetch('/api/analyses');
+                const data = await resp.json();
+                const analyses = data.analyses || [];
+                if (analyses.length === 0) return;
+
+                document.getElementById('pastAnalyses').style.display = 'block';
+                document.getElementById('pastList').innerHTML = analyses.map(a => `
+                    <div class="past-item">
+                        <div>
+                            <div class="past-item-name">${a.calendar_name}</div>
+                            <div class="past-item-meta">
+                                ${a.meetings_count} meetings · ${a.start_date} to ${a.end_date} · ${new Date(a.analyzed_at).toLocaleDateString()}
+                            </div>
+                        </div>
+                        <a class="past-item-link" href="/outputs/${a.slug}/vis/1-escalation-timeline/index.html" target="_blank">View →</a>
+                    </div>
+                `).join('');
+            } catch (e) {}
+        }
+
+        // ─── Init ─────────────────────────────────────────
+        populateMonths();
+        loadCalendars();
+        loadPastAnalyses();
+
+        // Update summary when dropdowns change
+        document.getElementById('startMonth').addEventListener('change', updateSummary);
+        document.getElementById('endMonth').addEventListener('change', updateSummary);
+    </script>
+</body>
+</html>

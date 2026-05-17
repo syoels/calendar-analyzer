@@ -1,0 +1,39 @@
+# ─── Credentials & Tokens (NEVER commit) ─────────────────────────
+gcal_token.json
+client_secret*.json
+config.yaml
+
+# ─── Generated Data (user-specific, recreated by pipeline) ───────
+meetings.csv
+personas.csv
+organizations.csv
+vc_research.csv
+gcal_events.csv
+gcal_events.json
+notes.md
+processed_screenshots.txt
+rename_map.csv
+
+# ─── Screenshots (user's calendar images) ────────────────────────
+Screenshots/
+
+# ─── Generated Visualizations (rebuilt from CSVs) ────────────────
+vis/
+templates/*.html
+
+# ─── Mount artifacts (ignore recursive self-reference) ───────────
+Cal/
+
+# ─── OS & Editor ─────────────────────────────────────────────────
+.DS_Store
+*.pyc
+__pycache__/
+.env
+*.swp
+*.swo
+*~
+
+# ─── Python virtual environments ─────────────────────────────────
+venv/
+.venv/
+env/
