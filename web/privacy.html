@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Privacy policy · Calendar Analyzer</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<style>.doc h2{font-size:17px;margin:26px 0 6px}.doc p,.doc li{color:#cbd5e1}.doc ul{padding-left:20px}</style>
+</head>
+<body>
+<main class="app doc">
+  <p><a href="./">← Calendar Analyzer</a></p>
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated: 20 December 2026</p>
+
+  <p>Calendar Analyzer is an open-source web app that shows you who you meet, how often, and how your relationships develop, based on your Google Calendar. This policy explains what happens to your data. In short: <b>everything runs on your device, and nobody else receives your calendar data</b>, the people who make this app included.</p>
+
+  <h2>What the app accesses</h2>
+  <ul>
+    <li><b>Google Calendar, read-only.</b> When you sign in with Google, the app asks only for the <code>https://www.googleapis.com/auth/calendar.readonly</code> permission (<code>calendar.readonly</code>). This lets it list your calendars and read the events in the calendars and dates you choose. It can never create, change or delete anything in your calendar. The app refuses any sign-in that would grant write access.</li>
+    <li><b>What it reads from events:</b> titles, times, locations, the first part of descriptions, video-call links, and guests' names, email addresses and replies.</li>
+  </ul>
+
+  <h2>Where your data goes</h2>
+  <ul>
+    <li><b>To your device only.</b> Your browser fetches events directly from Google and analyses them on your device. The app has no server and no database. We never receive, see or store your calendar data, and we never sell it, share it or use it for advertising.</li>
+    <li><b>Google sign-in.</b> Google gives your browser a short-lived access token (about one hour). It is kept only in the browser tab and is never sent anywhere except to Google.</li>
+    <li><b>Optional AI.</b> If you choose to connect an AI provider (for example Anthropic, OpenAI, Google Gemini, OpenRouter or a service of your choice) with your own key, your device sends event titles, times, guest names and addresses and short descriptions <b>directly to that AI provider</b> to estimate meeting purposes, research organizations and write notes. That provider's own privacy policy applies. Without an AI connection, no event data goes anywhere other than your device.</li>
+    <li><b>Hosting.</b> The app's files are served by GitHub Pages. Like any web host, GitHub may log technical request data (such as IP addresses) under its own privacy statement. That covers loading the app's files, never your calendar data.</li>
+  </ul>
+
+  <h2>What is stored, and how to delete it</h2>
+  <ul>
+    <li><b>On your device:</b> your settings, the calendars you picked, and your saved analyses (in your browser's storage), and your AI key, only if you tick "Remember on this device".</li>
+    <li><b>To delete it:</b> delete analyses in the app, tap <i>Disconnect</i> for AI, or clear this site's data in your browser settings. To revoke Google access, remove the app at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
+    <li>Files you choose to export, such as a dashboard file or CSV files, are yours to keep or share.</li>
+  </ul>
+
+  <h2>Google API Services User Data Policy</h2>
+  <p>Calendar Analyzer's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. Data from Google Calendar is used only to show you your own analysis in the app. It is never transferred to anyone else, except to an AI provider that you yourself connect, for the features described above. It is never used for advertising, never used to train AI models by us, and never read by humans on our side.</p>
+
+  <h2>Children</h2>
+  <p>The app is not directed at children under 13.</p>
+
+  <h2>Changes and contact</h2>
+  <p>Changes to this policy are published on this page and in the app's <a href="https://github.com/syoels/calendar-analyzer" target="_blank" rel="noopener">public source code</a>. For questions or requests, open an issue at <a href="https://github.com/syoels/calendar-analyzer/issues" target="_blank" rel="noopener">github.com/syoels/calendar-analyzer/issues</a>.</p>
+
+  <footer class="foot"><a href="./">App</a> · <a href="terms.html">Terms</a> · <a href="https://github.com/syoels/calendar-analyzer" target="_blank" rel="noopener">Source code</a></footer>
+</main>
+</body>
+</html>

@@ -70,6 +70,22 @@ class Server(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertEqual(self.get("/" + ref)[0], 200)
 
+    def test_privacy_and_terms_pages_for_google_verification(self):
+        # Google's app verification needs a privacy policy on the app's own domain, linked from the homepage
+        code, _, index = self.get("/")
+        for page in ("privacy.html", "terms.html"):
+            with self.subTest(page=page):
+                self.assertIn(f'href="{page}"'.encode(), index, f"homepage must link {page}")
+                code, headers, body = self.get("/" + page)
+                self.assertEqual(code, 200)
+                self.assertTrue(headers["Content-Type"].startswith("text/html"))
+        _, _, privacy = self.get("/privacy.html")
+        text = privacy.decode()
+        for must in ("calendar.readonly", "Limited Use", "Google API Services User Data Policy", "never",
+                     "your device", "AI provider", "delete"):
+            self.assertIn(must, text, must)
+        self.assertNotRegex(text, r"[\w.+-]+@[\w-]+\.(?!example)[a-z]{2,}", "no personal email address in tracked pages")
+
 
 if __name__ == "__main__":
     unittest.main()

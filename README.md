@@ -70,6 +70,10 @@ node cli.mjs --rebuild analysis_outputs/<name>       # after editing meetings.cs
 
 AI for the CLI comes from `AI_PROVIDER`, `AI_API_KEY` and `AI_MODEL` (see `.env.example`). Settings come from `config.json` (see [docs/CONFIG.md](docs/CONFIG.md)).
 
+## Opening it to everyone
+
+If the app uses one built-in Google Client ID, Google limits sign-in to up to 100 test users until it verifies the app. [docs/GOOGLE-VERIFICATION.md](docs/GOOGLE-VERIFICATION.md) is a step-by-step checklist; the [privacy policy](web/privacy.html) and [terms](web/terms.html) it needs are part of the site.
+
 ## Hosting your own copy
 
 The `web/` folder is a static site, so any static host works. This repo deploys it to GitHub Pages: after pushing, go to *Settings → Pages → Source* and choose **GitHub Actions**. Add your Pages address to your Google Client ID's authorized origins and redirect URIs.
@@ -91,7 +95,8 @@ app.py               tiny local server for web/
 cli.mjs              command line (Node)
 tests/js/            engine, dashboard and CLI tests (node --test)
 tests/py/            local server + end-to-end browser tests (python -m unittest)
-docs/                CONFIG.md (settings), DEVELOPMENT.md (how to develop and test)
+docs/                CONFIG.md (settings), DEVELOPMENT.md (how to develop and test),
+                     GOOGLE-VERIFICATION.md (opening Google sign-in to everyone)
 ```
 
 ## Contributing
