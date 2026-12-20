@@ -2,7 +2,7 @@
 import { loadConfig, pickEditable } from "./engine/config.js";
 import { AIClient, AIError } from "./engine/ai.js";
 import { CalendarClient, GoogleAuthError, buildAuthUrl, looksLikeClientId, parseRedirect, redirectUriFor } from "./engine/google.js";
-import { analysisFiles, dashboardData, runAnalysis, slugify } from "./engine/pipeline.js";
+import { analysisFiles, dashboardData, mergeCalendars, runAnalysis, slugify } from "./engine/pipeline.js";
 import { buildDashboardHtml } from "./engine/export.js";
 import { formToSettings, monthRange, presetMonths, settingsToForm } from "./forms.js";
 import * as store from "./store.js";
@@ -20,7 +20,8 @@ const KEY_HINTS = {
     "A model server on your own computer works when you run the app there with python app.py.",
 };
 
-let selectedCal = null;
+let calendars = [];            // from Google
+const selected = new Set();   // ids of the calendars to analyse
 let dashboard = null;
 let running = false;
 
@@ -82,7 +83,7 @@ function refresh() {
   }
   $("stSettings").textContent = Object.keys(store.settings.get()).length ? "Saved" : "Defaults";
   if (gDone && !$("calList").dataset.loaded) loadCalendars();
-  if (!gDone) { $("calList").textContent = "Connect Google Calendar first, or use the sample data."; delete $("calList").dataset.loaded; selectedCal = null; }
+  if (!gDone) { $("calList").textContent = "Connect Google Calendar first, or use the sample data."; delete $("calList").dataset.loaded; calendars = []; selected.clear(); $("calCount").hidden = true; }
 }
 
 // ─── Google ─────────────────────────────────────────────────────
@@ -109,26 +110,42 @@ async function loadCalendars() {
   const list = $("calList");
   list.textContent = "Loading your calendars…";
   try {
-    const cals = await new CalendarClient({ accessToken: store.google.token().accessToken }).listCalendars();
+    calendars = await new CalendarClient({ accessToken: store.google.token().accessToken }).listCalendars();
     list.dataset.loaded = "1";
-    list.innerHTML = cals.map((c, i) => `<div class="cal" role="radio" tabindex="0" aria-checked="false" data-i="${i}">
-        <span class="dot" style="background:${esc(c.backgroundColor || "#3b82f6")}"></span>
+    // pick last time's calendars if they still exist, otherwise the primary one
+    selected.clear();
+    for (const id of store.google.selectedCalendars()) if (calendars.some(c => c.id === id)) selected.add(id);
+    if (!selected.size) { const p = calendars.find(c => c.primary) || calendars[0]; if (p) selected.add(p.id); }
+    list.innerHTML = calendars.map((c, i) => `<div class="cal" role="checkbox" tabindex="0" aria-checked="false" data-i="${i}">
+        <span class="box" aria-hidden="true"></span><span class="dot" style="background:${esc(c.backgroundColor || "#3b82f6")}"></span>
         <div class="t"><div>${esc(c.summary)}${c.primary ? ' <span class="muted">(primary)</span>' : ""}</div><div class="hint">${esc(c.id)}</div></div></div>`).join("") || "No calendars found.";
     list.querySelectorAll(".cal").forEach(el => {
-      const pick = () => {
-        list.querySelectorAll(".cal").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-checked", "false"); });
-        el.classList.add("sel"); el.setAttribute("aria-checked", "true");
-        selectedCal = cals[+el.dataset.i];
+      const id = calendars[+el.dataset.i].id;
+      const toggle = () => {
+        selected.has(id) ? selected.delete(id) : selected.add(id);
+        store.google.setSelectedCalendars([...selected]);
+        paintCalendars();
       };
-      el.onclick = pick;
-      el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+      el.onclick = toggle;
+      el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
     });
-    const primary = cals.findIndex(c => c.primary);
-    if (primary >= 0) list.querySelectorAll(".cal")[primary].click();
+    paintCalendars();
   } catch (e) {
     if (e instanceof GoogleAuthError) { store.google.setToken(null); refresh(); msg("gMsg", e.message); $("stepGoogle").open = true; }
     list.textContent = e.message;
   }
+}
+
+function paintCalendars() {
+  $("calList").querySelectorAll(".cal").forEach(el => {
+    const on = selected.has(calendars[+el.dataset.i].id);
+    el.classList.toggle("sel", on);
+    el.setAttribute("aria-checked", String(on));
+    el.querySelector(".box").textContent = on ? "✓" : "";
+  });
+  const n = selected.size;
+  $("calCount").hidden = !calendars.length;
+  $("calCount").textContent = n ? `${n} calendar${n === 1 ? "" : "s"} selected. Meetings that appear in more than one are counted once.` : "Pick at least one calendar.";
 }
 
 // ─── AI ─────────────────────────────────────────────────────────
@@ -225,10 +242,11 @@ preset(6);
 document.querySelectorAll("[data-sample]").forEach(b => b.onclick = () => { $("stepRun").open = true; run({ source: "sample" }); });
 $("btnRun").onclick = () => {
   if (!store.google.token()) return msg("runMsg", "Connect Google Calendar first (step 1), or analyze the sample data.");
-  if (!selectedCal) return msg("runMsg", "Pick a calendar above.");
+  const picked = calendars.filter(c => selected.has(c.id));   // in the list's order
+  if (!picked.length) return msg("runMsg", "Pick at least one calendar above.");
   const range = monthRange($("from").value, $("to").value);
   if (!range) return msg("runMsg", "Choose a valid date range.");
-  run({ source: "google", calendar: selectedCal, range });
+  run({ source: "google", calendars: picked, range });
 };
 
 async function fetchJSON(path) {
@@ -256,11 +274,23 @@ async function run(job) {
       meta = { calendar_name: sample.calendar_name || "Sample calendar", start_date: events[0].start.slice(0, 10), end_date: events[events.length - 1].start.slice(0, 10), source: "sample" };
     } else {
       cfg = loadConfig(store.settings.get());
-      progress({ message: "Fetching calendar events…", percent: 5 });
       const client = new CalendarClient({ accessToken: store.google.token().accessToken });
-      events = await client.getEvents(job.calendar.id, job.range.timeMin, job.range.timeMax,
-        n => progress({ message: `Fetching calendar events… ${n}`, percent: 8 }));
-      meta = { calendar_name: job.calendar.summary || "Calendar", start_date: job.range.startDate, end_date: job.range.endDate, source: "google" };
+      const sources = [];
+      for (const [i, cal] of job.calendars.entries()) {
+        const label = job.calendars.length > 1 ? `${cal.summary} (${i + 1}/${job.calendars.length})` : cal.summary;
+        progress({ message: `Fetching ${label}…`, percent: 3 + Math.floor((9 * i) / job.calendars.length) });
+        try {
+          const evs = await client.getEvents(cal.id, job.range.timeMin, job.range.timeMax,
+            n => progress({ message: `Fetching ${label}… ${n} events`, percent: 3 + Math.floor((9 * i) / job.calendars.length) }));
+          sources.push({ name: cal.summary || cal.id, events: evs });
+        } catch (e) {
+          if (e instanceof GoogleAuthError) throw e;
+          throw new Error(`Couldn't read the calendar “${cal.summary || cal.id}”: ${e.message}`);
+        }
+      }
+      events = mergeCalendars(sources);
+      const names = sources.map(x => x.name);
+      meta = { calendar_name: names.join(" + "), calendars: names, start_date: job.range.startDate, end_date: job.range.endDate, source: "google" };
     }
     if (!events.length) { progress({ message: "", percent: 0 }); msg("runMsg", "No events in that date range."); return; }
     const known = new Set(cfg.highlighted.map(h => h.name.toLowerCase()));

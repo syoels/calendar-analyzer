@@ -104,7 +104,7 @@ export function parseEvent(ev) {
   const attendees = (ev.attendees || []).map(a => ({ email: a.email || "", name: a.displayName || "",
     response: a.responseStatus || "", organizer: Boolean(a.organizer), self: Boolean(a.self) }));
   return {
-    event_id: ev.id || "", title: ev.summary || "",
+    event_id: ev.id || "", ical_uid: ev.iCalUID || "", title: ev.summary || "",
     start: start.dateTime || start.date || "", end: end.dateTime || end.date || "",
     location: ev.location || "", description: String(ev.description || "").slice(0, 1000),
     creator_email: ev.creator?.email || "", creator_name: ev.creator?.displayName || "",

@@ -199,6 +199,7 @@ export function analyzeEvents(events, cfg) {
     rows.push({
       _event: ev, _external: external, _internalOthers: internalOthers, _domains: orgDomains,
       event_id: ev.event_id || "",
+      calendar: (ev.calendars || []).join("; "),
       timestamp: toTimestamp(ev.start),
       duration_minutes: durationMinutes(ev),
       title: String(ev.title || "").trim(),

@@ -3,6 +3,7 @@
 //
 //   node cli.mjs --sample                          analyze the fictional sample calendar
 //   node cli.mjs --events my_events.json           analyze events (e.g. raw_events.json from the app)
+//   node cli.mjs --events work.json --events home.json   several calendars together
 //   node cli.mjs --rebuild analysis_outputs/x      rebuild tables + dashboard after editing meetings.csv
 //
 // Options: --out DIR  --config settings.json  --no-ai  --today YYYY-MM-DD
@@ -18,12 +19,13 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(ROOT, "web");
 const { loadConfig } = await import("./web/engine/config.js");
 const { AIClient } = await import("./web/engine/ai.js");
-const { runAnalysis, resultFromCSV, analysisFiles, dashboardData, slugify } = await import("./web/engine/pipeline.js");
+const { runAnalysis, resultFromCSV, analysisFiles, dashboardData, mergeCalendars, slugify } = await import("./web/engine/pipeline.js");
 const { buildDashboardHtml } = await import("./web/engine/export.js");
 
 const USAGE = `Usage:
   node cli.mjs --sample [--out DIR]
-  node cli.mjs --events FILE [--config FILE] [--out DIR] [--no-ai]
+  node cli.mjs --events FILE [--events FILE …] [--config FILE] [--out DIR] [--no-ai]
+               (several --events files = several calendars, analysed together)
   node cli.mjs --rebuild DIR [--config FILE]
 `;
 
@@ -55,7 +57,7 @@ async function main(argv) {
   let args;
   try {
     ({ values: args } = parseArgs({ args: argv, options: {
-      sample: { type: "boolean" }, events: { type: "string" }, rebuild: { type: "string" },
+      sample: { type: "boolean" }, events: { type: "string", multiple: true }, rebuild: { type: "string" },
       out: { type: "string" }, config: { type: "string" }, "no-ai": { type: "boolean" }, today: { type: "string" },
       help: { type: "boolean", short: "h" },
     } }));
@@ -80,16 +82,22 @@ async function main(argv) {
     return 0;
   }
 
-  const file = args.sample ? path.join(WEB, "samples", "sample_events.json") : args.events;
-  const data = readJSON(file);
-  const events = Array.isArray(data) ? data : data.events;
-  const name = (!Array.isArray(data) && data.calendar_name) || path.basename(file).replace(/\.json$/i, "");
+  const files = args.sample ? [path.join(WEB, "samples", "sample_events.json")] : args.events;
+  const inputs = files.map(file => {
+    const data = readJSON(file);
+    return { name: (!Array.isArray(data) && data.calendar_name) || path.basename(file).replace(/\.json$/i, ""),
+      events: Array.isArray(data) ? data : data.events || [] };
+  });
+  // one file is one calendar; several are merged (the same meeting in two calendars counts once)
+  const events = inputs.length > 1 ? mergeCalendars(inputs) : inputs[0].events;
+  const name = inputs.map(x => x.name).join(" + ");
+  const calendars = inputs.length > 1 ? { calendars: inputs.map(x => x.name) } : {};
   const ai = args["no-ai"] ? null : AIClient.fromEnv(process.env);
   console.log(`${events.length} events · AI: ${ai ? `${ai.provider} / ${ai.model}` : "off"}`);
   const result = await runAnalysis(events, cfg, {
     ai, ...opts,
     progress: ({ message, percent }) => console.log(`  [${String(percent).padStart(3)}%] ${message}`),
-    meta: { calendar_name: name, start_date: events[0]?.start?.slice(0, 10) || "", end_date: events[events.length - 1]?.start?.slice(0, 10) || "" },
+    meta: { calendar_name: name, ...calendars, start_date: events[0]?.start?.slice(0, 10) || "", end_date: events[events.length - 1]?.start?.slice(0, 10) || "" },
   });
   const out = args.out || path.join(ROOT, "analysis_outputs", slugify(name));
   writeOutputs(result, out);

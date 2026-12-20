@@ -28,6 +28,7 @@
       date: parseTs(r.timestamp),
       dur: +r.duration_minutes || 30,
       people: String(r.persona || "").split(";").map(s => s.trim()).filter(Boolean),
+      cals: String(r.calendar || "").split(";").map(s => s.trim()).filter(Boolean),
       prep: r.is_prep_block === "true" || r.is_prep_block === true,
       internal: r.is_internal === "true" || r.is_internal === true,
       highlighted: r.is_highlighted === "true" || r.is_highlighted === true || hl.has(String(r.organization || "").toLowerCase()),
@@ -65,16 +66,26 @@
     const range = periodRange(f.period, anchor || anchorDate(meetings));
     const q = String(f.q || "").trim().toLowerCase();
     const off = f.hiddenCats || new Set();
+    const offCals = f.hiddenCals || new Set();
     const orgCats = dominantByOrg(meetings);
     return meetings.filter(m => {
       if (range && (m.date < range[0] || m.date >= range[1])) return false;
       if (off.has(m.category)) return false;
+      if (offCals.size && m.cals.length && m.cals.every(c => offCals.has(c))) return false;
       if (!f.includeInternal && (m.internal || m.category === "Internal")) return false;
       if (!f.includeSolo && m.category === "Solo") return false;
       if (f.focusOnly && hasFocus(config) && !inFocus(config, m.organization, orgCats.get(m.organization) || m.category)) return false;
       if (q && !(m.organization + " " + m.title + " " + m.people.join(" ") + " " + (m.estimated_purpose || "")).toLowerCase().includes(q)) return false;
       return true;
     });
+  }
+
+  /** Calendar names, most meetings first; [] when the data has fewer than two calendars. */
+  function calendarsOf(meetings) {
+    const c = new Map();
+    for (const m of meetings) for (const k of m.cals || []) c.set(k, (c.get(k) || 0) + 1);
+    const names = [...c.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+    return names.length > 1 ? names : [];
   }
 
   function dominant(values) {
@@ -228,7 +239,7 @@
     return [fields.join(","), ...rows.map(r => fields.map(f => cell(r[f])).join(","))].join("\r\n") + "\r\n";
   }
 
-  const internals = { parseTs, parseMeetings, anchorDate, periodRange, applyFilters, orgSummaries, peopleSummaries,
+  const internals = { calendarsOf, parseTs, parseMeetings, anchorDate, periodRange, applyFilters, orgSummaries, peopleSummaries,
     weeklyCounts, kpis, signals, renderMarkdown, dominant, weekStart, colorFor, inFocus, hasFocus, toCSV };
 
   // ─── Formatting ────────────────────────────────────────────────
@@ -259,7 +270,7 @@
 
     const state = {
       view: "overview",
-      filters: { period: "all", hiddenCats: new Set(), includeInternal: true, includeSolo: false,
+      filters: { period: "all", hiddenCats: new Set(), hiddenCals: new Set(), includeInternal: true, includeSolo: false,
         focusOnly: false, q: "" },
       minMeetings: (config.vis && config.vis.min_meetings) || 2,
       catMode: "count", orgSort: "count", engageSort: "first",
@@ -287,7 +298,8 @@
           <label class="cd-toggle"><input type="checkbox" data-f="includeInternal" checked> Internal</label>
           <label class="cd-toggle"><input type="checkbox" data-f="includeSolo"> Solo blocks</label>
         </div>
-        <div class="cd-frow cd-more"><div class="cd-chips" role="group" aria-label="Categories"></div></div>
+        <div class="cd-frow cd-more"><div class="cd-chips" data-chips="cats" role="group" aria-label="Categories"></div></div>
+        <div class="cd-frow cd-more" data-calrow hidden><div class="cd-chips" data-chips="cals" role="group" aria-label="Calendars"></div></div>
       </div>
       <div class="cd-kpis"></div>
       <div class="cd-tabs" role="tablist">${VIEWS.map(([id, label]) => `<button class="cd-tab" role="tab" data-view="${id}" aria-selected="false">${label}</button>`).join("")}</div>
@@ -323,20 +335,26 @@
       const open = $(".cd-filters").classList.toggle("open");
       e.currentTarget.setAttribute("aria-expanded", String(open));
     };
-    const chips = $(".cd-chips");
-    allCats.forEach(c => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "cd-chip"; b.setAttribute("aria-pressed", "true");
-      b.innerHTML = `<i style="background:${esc(colorFor(config, c))}"></i>${esc(c)}`;
-      b.onclick = () => {
-        const off = state.filters.hiddenCats;
-        off.has(c) ? off.delete(c) : off.add(c);
-        b.classList.toggle("off", off.has(c));
-        b.setAttribute("aria-pressed", String(!off.has(c)));
-        refresh();
-      };
-      chips.appendChild(b);
-    });
+    function chipRow(host, names, hidden, dot) {
+      names.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "cd-chip"; b.setAttribute("aria-pressed", "true");
+        b.innerHTML = (dot ? `<i style="background:${esc(colorFor(config, c))}"></i>` : "📅 ") + esc(c);
+        b.onclick = () => {
+          hidden.has(c) ? hidden.delete(c) : hidden.add(c);
+          b.classList.toggle("off", hidden.has(c));
+          b.setAttribute("aria-pressed", String(!hidden.has(c)));
+          refresh();
+        };
+        host.appendChild(b);
+      });
+    }
+    chipRow($('[data-chips="cats"]'), allCats, state.filters.hiddenCats, true);
+    const allCals = calendarsOf(all);
+    if (allCals.length) {
+      $("[data-calrow]").hidden = false;
+      chipRow($('[data-chips="cals"]'), allCals, state.filters.hiddenCals, false);
+    }
 
     // tabs
     el.querySelectorAll(".cd-tab").forEach(t => t.onclick = () => { state.view = t.dataset.view; renderView(); });
@@ -416,7 +434,7 @@
       if (peopleSet.length) html += `<h3>People</h3><div>${esc(peopleSet.join(", "))}</div>`;
       html += "<h3>Meetings</h3>" + ms.slice().reverse().map(m => `
         <div class="mtg ${m.prep ? "prep" : ""}" style="border-left-color:${m.prep ? "#475569" : esc(colorFor(config, m.category))}">
-          <div class="when">${esc(fmtDT(m.date))} · ${m.dur} min${m.meeting_mode ? " · " + esc(m.meeting_mode) : ""}${m.prep ? " · prep" : ""}</div>
+          <div class="when">${esc(fmtDT(m.date))} · ${m.dur} min${m.meeting_mode ? " · " + esc(m.meeting_mode) : ""}${m.prep ? " · prep" : ""}${allCals.length && m.cals.length ? " · " + esc(m.cals.join(", ")) : ""}</div>
           <div>${esc(m.title)}</div>
           ${m.people.length ? `<div class="sub">${esc(m.people.join(", "))}</div>` : ""}
           ${m.estimated_purpose ? `<div class="sub">${esc(m.estimated_purpose)}</div>` : ""}

@@ -22,13 +22,13 @@ Either way, the page walks you through everything:
 1. **Connect Google Calendar.** Step-by-step instructions to create a free Google *Client ID* (about 5 minutes, once). The page shows the exact values to paste. Then sign in.
 2. **Connect an AI (optional).** Pick a provider, paste a key, tap *Load models*, pick one, *Connect & test*.
 3. **Your settings (optional).** Who you are, your colleagues, your categories, organizations to highlight. *Export* and *Import* move them between devices.
-4. **Choose a calendar and dates, then tap Analyze.** The dashboard opens when it's done.
+4. **Choose one or more calendars and the dates, then tap Analyze.** Calendars you pick are analysed together. A meeting that appears in several of them counts once. The dashboard opens when it's done.
 
 Want to look around first? Tap **Try it with fictional sample data**. No Google account is needed.
 
 ## The dashboard
 
-One dashboard, with filters that apply to every view: period, categories, focus, internal meetings, search.
+One dashboard, with filters that apply to every view: period, categories, calendars (when you analysed several), focus, internal meetings, search.
 
 | View | Shows |
 |---|---|
@@ -64,6 +64,7 @@ The same engine runs in [Node.js 20+](https://nodejs.org/) for scripts and the C
 ```bash
 node cli.mjs --sample                                # fictional demo → analysis_outputs/…/dashboard.html
 node cli.mjs --events raw_events.json                # events exported from the app's files
+node cli.mjs --events work.json --events home.json   # several calendars together
 node cli.mjs --rebuild analysis_outputs/<name>       # after editing meetings.csv by hand
 ```
 

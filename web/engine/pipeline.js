@@ -17,6 +17,36 @@ export function slugify(text) {
   return s.slice(0, 50).replace(/^-+|-+$/g, "") || "calendar";
 }
 
+const startTime = ev => {
+  const t = Date.parse(ev.start || "");
+  return Number.isNaN(t) ? Infinity : t;
+};
+
+/**
+ * Combine events from several calendars: [{ name, events }] → one list, sorted by time.
+ * Each event gets `calendars` (the names it appears in). The same meeting in more than one
+ * calendar (same iCal UID — or event id — and the same start) is kept once.
+ * The inputs are not modified.
+ */
+export function mergeCalendars(sources) {
+  const byKey = new Map();
+  const out = [];
+  for (const { name, events } of sources || []) {
+    for (const ev of events || []) {
+      const key = `${ev.ical_uid || ev.event_id || ""}\u0000${ev.start || ""}`;
+      const seen = byKey.get(key);
+      if (seen) {
+        if (!seen.calendars.includes(name)) seen.calendars.push(name);
+        continue;
+      }
+      const copy = { ...ev, calendars: [name] };
+      byKey.set(key, copy);
+      out.push(copy);
+    }
+  }
+  return out.map((e, i) => [e, i]).sort((a, b) => startTime(a[0]) - startTime(b[0]) || a[1] - b[1]).map(([e]) => e);
+}
+
 /**
  * Run everything. Returns a plain, JSON-serializable result:
  * { meta, meetings, personas, organizations, research, researchFields, notes, summary, config, events }

@@ -38,11 +38,23 @@ def google_events():
         events = json.load(f)["events"]
     out = []
     for e in events:
-        out.append({"id": e["event_id"], "summary": e["title"], "status": e["status"], "location": e["location"],
+        out.append({"id": e["event_id"], "iCalUID": e["event_id"] + "@google.com", "summary": e["title"], "status": e["status"], "location": e["location"],
                     "hangoutLink": e["hangout_link"], "start": {"dateTime": e["start"]}, "end": {"dateTime": e["end"]},
                     "attendees": [{"email": a["email"], "displayName": a["name"], "self": a["self"],
                                    "responseStatus": a["response"]} for a in e["attendees"]]})
     return out
+
+
+def other_calendar_events():
+    """A second calendar: a copy of the first Northwind meeting (same iCal UID, own id) plus two new meetings."""
+    first_nw = next(e for e in google_events() if any("northwind.example" in a["email"] for a in e.get("attendees", [])))
+    copy = dict(first_nw, id="copy-in-other-calendar")
+    fresh = [{"id": f"fresh{i}", "iCalUID": f"fresh{i}@google.com", "summary": f"Freshorg intro {i}", "status": "confirmed",
+              "start": {"dateTime": f"2026-11-1{i}T10:00:00+02:00"}, "end": {"dateTime": f"2026-11-1{i}T10:30:00+02:00"},
+              "attendees": [{"email": "alex@yourco.example", "self": True, "responseStatus": "accepted"},
+                            {"email": "kim@freshorg.example", "displayName": "Kim Fresh", "responseStatus": "accepted"}]}
+             for i in (1, 2)]
+    return [copy] + fresh
 
 
 def fake_ai_text(user):
@@ -101,8 +113,10 @@ class BrowserApp(unittest.TestCase):
         def calendar(route):
             url = route.request.url
             self.google_requests.append(("api", url, route.request.headers.get("authorization")))
-            if url.endswith("/users/me/calendarList"):
+            if url.split("?")[0].endswith("/users/me/calendarList"):
                 body = {"items": [{"id": "work@example", "summary": "Work", "primary": True}, {"id": "other", "summary": "Other"}]}
+            elif "/calendars/other/events" in url:
+                body = {"items": other_calendar_events()}
             else:
                 body = {"items": google_events()}
             route.fulfill(status=200, content_type="application/json", body=json.dumps(body),
@@ -210,6 +224,54 @@ class BrowserApp(unittest.TestCase):
             page.reload()
             page.wait_for_selector("#past .past")
             self.assertIn("Work", page.text_content("#past"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def sign_in(self, page):
+        page.goto(self.base + "?gcid=" + CLIENT_ID)
+        page.click("#btnSignIn")
+        page.wait_for_selector(".cal.sel")
+
+    def test_phone_several_calendars_together(self):
+        ctx, page = self.context(**PHONE)
+        try:
+            self.sign_in(page)
+            self.assertEqual(page.locator(".cal.sel").count(), 1)               # primary picked by default
+            self.assertIn("1 calendar selected", page.text_content("#calCount"))
+            page.locator('.cal:has-text("Other")').tap()
+            self.assertEqual(page.locator(".cal.sel").count(), 2)
+            self.assertIn("2 calendars selected", page.text_content("#calCount"))
+
+            page.reload()                                                     # the choice is remembered
+            page.wait_for_selector(".cal.sel")
+            self.assertEqual(page.locator(".cal.sel").count(), 2)
+
+            open_step(page, "stepRun")
+            page.click("#btnRun")
+            page.wait_for_selector(".cd .cd-kpis .cd-kpi", timeout=30000)
+            fetched = [g[1] for g in self.google_requests if g[0] == "api" and "/events" in g[1]]
+            self.assertTrue(any("/calendars/work%40example/events" in u for u in fetched))
+            self.assertTrue(any("/calendars/other/events" in u for u in fetched))
+            self.assertEqual(page.text_content(".cd h1"), "Work + Other")
+
+            # calendar filter chips; the new organization only lives in "Other"
+            page.click(".cd-morebtn")
+            chips = page.locator('[data-chips="cals"] .cd-chip')
+            self.assertEqual(chips.count(), 2)
+            page.click('.cd-tab[data-view="organizations"]')
+            self.assertIn("Freshorg", page.text_content(".cd-table"))
+            page.locator('[data-chips="cals"] .cd-chip:has-text("Other")').tap()
+            self.assertNotIn("Freshorg", page.text_content(".cd-table"))
+            self.assertIn("Northwind", page.text_content(".cd-table"))          # also in Work, so it stays
+            page.locator('[data-chips="cals"] .cd-chip:has-text("Other")').tap()
+
+            # the meeting in both calendars is counted once and shows both calendars
+            page.locator('.cd-table tr[data-org="Northwind"]').tap()
+            page.wait_for_selector(".cd.sheet-open")
+            whens = page.locator(".cd-sheet .mtg .when").all_text_contents()
+            self.assertEqual(sum("Work, Other" in w for w in whens), 1)
+            self.assertEqual(len(whens), len(set(whens)), "a meeting is listed twice")
             self.assertEqual(self.errors, [])
         finally:
             ctx.close()

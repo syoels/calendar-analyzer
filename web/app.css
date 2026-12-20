@@ -53,6 +53,8 @@ button:disabled { opacity: .5; cursor: default; }
 .msg.ok { display: block; background: #052e16; border: 1px solid #166534; color: #bbf7d0; }
 .cal { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid #334155; border-radius: 10px; margin: 6px 0; cursor: pointer; min-height: 52px; }
 .cal.sel { border-color: #3b82f6; background: #172554; }
+.cal .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #475569; flex: none; display: grid; place-items: center; font-size: 14px; color: #fff; }
+.cal.sel .box { background: #3b82f6; border-color: #3b82f6; }
 .cal .t { flex: 1; min-width: 0; } .cal .t div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .bar { height: 8px; background: #0b1120; border-radius: 4px; overflow: hidden; margin: 14px 0 6px; }

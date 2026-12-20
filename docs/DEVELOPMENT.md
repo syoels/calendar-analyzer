@@ -51,11 +51,12 @@ When you add a module, add a matching test file, and add a row to the table belo
 | `tests/js/tables.test.mjs` | `engine/tables.js`, `engine/stats.js` | dedup, counts, CSV round-trip, summary sections |
 | `tests/js/ai.test.mjs` | `engine/ai.js`, `engine/analysis.js` | four provider wire formats, retries, timeouts, model listing, the rules for merging AI answers |
 | `tests/js/google.test.mjs` | `engine/google.js` | read-only scope, auth URL, redirect parsing and state check, paging, expiry |
+| `tests/js/calendars.test.mjs` | `pipeline.mergeCalendars`, the `calendar` column | several calendars together: merging, the same meeting in two calendars counted once, recurring instances kept apart, time order across time zones |
 | `tests/js/pipeline.test.mjs` | `engine/pipeline.js`, `engine/export.js` | full runs with and without AI, files, rebuild from CSV, export escaping and self-containment |
-| `tests/js/dashboard.test.mjs` | `dashboard.js` (pure parts) | filters, periods, summaries, KPIs, signals, safe markdown |
+| `tests/js/dashboard.test.mjs` | `dashboard.js` (pure parts) | filters (incl. the calendar filter), periods, summaries, KPIs, signals, safe markdown |
 | `tests/js/app.test.mjs` | `forms.js`, `cli.mjs` | settings form round trip, month ranges, CLI as a real process |
 | `tests/py/test_server.py` | `app.py` | serves only `web/`, JS MIME types, no listings, localhost only, every page asset exists |
-| `tests/py/test_browser.py` | the whole app | phone end-to-end (Google sign-in → AI linking → analysis → dashboard → export), offline export, filters, forged sign-in, shared setup link |
+| `tests/py/test_browser.py` | the whole app | phone end-to-end (Google sign-in → AI linking → analysis → dashboard → export), several calendars together (selection remembered, filter, no double counting), offline export, filters, forged sign-in, shared setup link |
 
 ## Test conventions
 

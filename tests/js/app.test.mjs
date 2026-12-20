@@ -83,6 +83,20 @@ describe("command line", () => {
     assert.equal(parseCSV(fs.readFileSync(csv, "utf8"))[0].title, "Renamed by hand");
     fs.rmSync(dir, { recursive: true });
   });
+  test("several --events files are analysed together, one calendar each", () => {
+    const dir = tmp(), out = path.join(dir, "out");
+    const shared = event("Kickoff", { guests: [att("a@acme.example", "Dana")], ical_uid: "abc@google.com" });
+    fs.writeFileSync(path.join(dir, "work.json"), JSON.stringify({ calendar_name: "Work", events: [shared] }));
+    fs.writeFileSync(path.join(dir, "personal.json"), JSON.stringify([{ ...shared, event_id: "other-copy" },
+      event("Lunch", { start: "2026-03-05T12:00:00+02:00", guests: [att("p@webmail.example", "Pat")] })]));
+    const r = cli(["--events", path.join(dir, "work.json"), "--events", path.join(dir, "personal.json"), "--out", out]);
+    assert.equal(r.status, 0, r.stderr);
+    const meta = JSON.parse(fs.readFileSync(path.join(out, "metadata.json")));
+    assert.deepEqual([meta.calendar_name, meta.calendars, meta.events_count], ["Work + personal", ["Work", "personal"], 2]);
+    const rows = parseCSV(fs.readFileSync(path.join(out, "meetings.csv"), "utf8"));
+    assert.deepEqual(rows.map(x => [x.title, x.calendar]), [["Kickoff", "Work; personal"], ["Lunch", "personal"]]);
+    fs.rmSync(dir, { recursive: true });
+  });
   test("uses an AI from the environment", async () => {
     const { MockServer, FakeAI } = await import("./helpers.mjs");
     const srv = await MockServer.start();

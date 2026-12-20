@@ -7,6 +7,7 @@
   -webkit-text-size-adjust: 100%; min-height: 100%;
 }
 .cd * { box-sizing: border-box; }
+.cd [hidden] { display: none !important; }
 .cd button { font: inherit; color: inherit; cursor: pointer; }
 .cd .cd-head { padding: 16px 16px 6px; }
 .cd h1 { font-size: 19px; margin: 0; font-weight: 650; overflow-wrap: anywhere; }

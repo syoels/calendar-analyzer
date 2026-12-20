@@ -116,3 +116,25 @@ test("category colours: configured first, stable fallback", () => {
 test("CSV download in the standalone dashboard", () => {
   assert.equal(D.toCSV([{ a: 'x,"y"', b: 1 }], ["a", "b"]), 'a,b\r\n"x,""y""",1\r\n');
 });
+
+describe("calendar filter (several calendars analysed together)", () => {
+  const rows = [
+    { timestamp: "2026-03-02 10:00", organization: "Acme", title: "A", category: "External", calendar: "Work", persona: "Dana" },
+    { timestamp: "2026-03-03 10:00", organization: "Acme", title: "B", category: "External", calendar: "Work; Personal", persona: "Dana" },
+    { timestamp: "2026-03-04 10:00", organization: "Pat", title: "C", category: "External", calendar: "Personal", persona: "Pat" },
+    { timestamp: "2026-03-05 10:00", organization: "Old", title: "D", category: "External", calendar: "", persona: "X" },
+  ];
+  const ms = D.parseMeetings(rows, {});
+  const run = hidden => D.applyFilters(ms, { ...base, hiddenCals: new Set(hidden) }, {}, D.anchorDate(ms)).map(m => m.title);
+
+  test("lists the calendars in order of size", () => {
+    assert.deepEqual([...D.calendarsOf(ms)], ["Work", "Personal"]);   // copy: arrays from the vm sandbox have another prototype
+    assert.deepEqual([...D.calendarsOf(all)], []);   // single-calendar data: no calendar filter
+  });
+  test("a meeting stays while any of its calendars is shown", () => {
+    assert.deepEqual(run([]), ["A", "B", "C", "D"]);
+    assert.deepEqual(run(["Personal"]), ["A", "B", "D"]);
+    assert.deepEqual(run(["Work"]), ["B", "C", "D"]);
+    assert.deepEqual(run(["Work", "Personal"]), ["D"]);   // meetings without a calendar are never hidden by it
+  });
+});

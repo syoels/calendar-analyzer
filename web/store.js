@@ -7,7 +7,7 @@
 
 const K = {
   settings: "ca.settings", clientId: "ca.google.clientId", token: "ca.google.token",
-  oauthState: "ca.google.state", ai: "ca.ai",
+  oauthState: "ca.google.state", ai: "ca.ai", calendars: "ca.google.calendars",
 };
 
 function safe(storage) {
@@ -31,6 +31,9 @@ export const google = {
     return t && t.expiresAt > now + 60000 ? t : null;
   },
   setToken: t => (t ? session.setItem(K.token, JSON.stringify(t)) : session.removeItem(K.token)),
+  /** Ids of the calendars picked last time (remembered on this device). */
+  selectedCalendars: () => readJSON(local, K.calendars) || [],
+  setSelectedCalendars: ids => local.setItem(K.calendars, JSON.stringify(ids)),
   newState() {
     const a = new Uint8Array(16);
     crypto.getRandomValues(a);

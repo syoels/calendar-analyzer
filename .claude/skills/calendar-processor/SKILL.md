@@ -22,6 +22,7 @@ You are the "AI agent" for this project. The engine (`web/engine/`, run through 
 
 Use one of:
 - **From the web app:** in a finished analysis, the files include `raw_events.json`, or the user can give you an events file. Run `node cli.mjs --events <file.json> --no-ai`.
+- **Several calendars:** give one `--events` file per calendar (`--events work.json --events home.json`). They are analysed together. The same meeting in two calendars counts once, and `meetings.csv` gets a `calendar` column.
 - **Screenshots of calendar events:**
   1. Read each image and transcribe it into the same JSON shape: a list of `{event_id, title, start, end, location, description, attendees: [{email, name, self}]}`. Take the time from the event header, and the guests and emails from the guest list. Translate non-English text.
   2. Write the result to `screenshot_events.json`, then run it with `--events`.
@@ -35,7 +36,7 @@ Output lands in `analysis_outputs/<name>/`:
 
 ## 2. Review `meetings.csv` (you are the AI step)
 
-Columns: `timestamp, duration_minutes, organization, persona, title, estimated_purpose, category, organization_meetings_count, persona_meetings_count, meeting_mode, extra_details, is_highlighted, is_internal, is_prep_block, confidence, event_id`.
+Columns: `timestamp, duration_minutes, organization, persona, title, estimated_purpose, category, organization_meetings_count, persona_meetings_count, meeting_mode, extra_details, is_highlighted, is_internal, is_prep_block, confidence, event_id, calendar`.
 
 The rules already handled email domains, aliases, internal and solo detection, keyword categories and prep blocks. For each row:
 

@@ -4,7 +4,7 @@ import { Counter, toCSV } from "./util.js";
 
 export const MEETING_FIELDS = ["timestamp", "duration_minutes", "organization", "persona", "title",
   "estimated_purpose", "category", "organization_meetings_count", "persona_meetings_count", "meeting_mode",
-  "extra_details", "is_highlighted", "is_internal", "is_prep_block", "confidence", "event_id"];
+  "extra_details", "is_highlighted", "is_internal", "is_prep_block", "confidence", "event_id", "calendar"];
 export const PERSONA_FIELDS = ["name", "organization", "first_met", "last_met", "meetings_count", "is_highlighted", "confidence"];
 export const ORG_FIELDS = ["organization", "category", "num_people_met", "meetings_count", "first_met", "last_met",
   "estimated_relation", "is_highlighted", "confidence"];
@@ -58,6 +58,7 @@ export function buildMeetings(rows) {
       is_prep_block: b(r.is_prep_block),
       confidence: r.confidence || "unknown",
       event_id: r.event_id || "",
+      calendar: r.calendar || "",
     };
   });
 }
