@@ -2,7 +2,7 @@
 import { loadConfig, pickEditable } from "./engine/config.js";
 import { AIClient, AIError } from "./engine/ai.js";
 import { CalendarClient, GoogleAuthError, buildAuthUrl, looksLikeClientId, parseRedirect, redirectUriFor } from "./engine/google.js";
-import { analysisFiles, dashboardData, mergeCalendars, runAnalysis, slugify } from "./engine/pipeline.js";
+import { analysisFiles, dashboardData, extendCalendars, mergeCalendars, nameCalendars, runAnalysis, slugify } from "./engine/pipeline.js";
 import { buildDashboardHtml } from "./engine/export.js";
 import { formToSettings, monthRange, pickDefaultModel, presetMonths, settingsToForm } from "./forms.js";
 import { buildAskPrompt } from "./engine/prompt.js";
@@ -24,8 +24,10 @@ const KEY_HINTS = {
     "A model server on your own computer works when you run the app there with python app.py.",
 };
 
-let calendars = [];            // from Google
-const selected = new Set();   // ids of the calendars to analyse
+let calendars = [];            // from Google, every signed-in account: { id, summary, account, key, … }
+let accountGroups = [];        // [{ email, signedOut }] in the list's order
+const selected = new Set();   // keys ("account/calendar id") of the calendars to analyse
+let adding = null;            // { id, rec, keys, names } while adding calendars to an analysis
 let dashboard = null;
 let running = false;
 
@@ -76,7 +78,12 @@ function refresh() {
   $("gSetup").hidden = !!cid;
   $("gSignIn").hidden = !cid || gDone;
   $("gDone").hidden = !gDone;
-  if (gDone) $("gExpiry").textContent = `(for about ${Math.max(1, Math.round((token.expiresAt - Date.now()) / 60000))} more minutes)`;
+  if (gDone) {
+    const live = store.google.accounts().filter(a => a.token);
+    $("gWho").textContent = live.length > 1 ? ` to ${live.length} accounts` : live.length ? ` as ${live[0].email}` : "";
+    const soonest = Math.min(...[token, ...live.map(a => a.token)].map(t => t.expiresAt));
+    $("gExpiry").textContent = `(for about ${Math.max(1, Math.round((soonest - Date.now()) / 60000))} more minutes)`;
+  }
 
   $("stepAI").classList.toggle("done", !!aiCfg);
   $("stAI").textContent = aiCfg ? "Connected" : "Skip or connect";
@@ -88,7 +95,11 @@ function refresh() {
   }
   $("stSettings").textContent = Object.keys(store.settings.get()).length ? "Saved" : "Defaults";
   if (gDone && !$("calList").dataset.loaded) loadCalendars();
-  if (!gDone) { $("calList").textContent = "Connect Google Calendar first, or use the sample data."; delete $("calList").dataset.loaded; calendars = []; selected.clear(); $("calCount").hidden = true; }
+  if (!gDone) {
+    $("calList").textContent = "Connect Google Calendar first, or use the sample data.";
+    delete $("calList").dataset.loaded; calendars = []; accountGroups = []; selected.clear();
+    $("calCount").hidden = true; $("btnAddAccount").hidden = true;
+  }
 }
 
 // ─── Google ─────────────────────────────────────────────────────
@@ -106,52 +117,159 @@ $("btnSaveClient").onclick = () => {
   refresh();
 };
 $("btnChangeClient").onclick = () => { store.google.setClientId(""); store.google.setToken(null); refresh(); };
-$("btnSignIn").onclick = () => {
-  location.assign(buildAuthUrl({ clientId: store.google.clientId(), redirectUri: redirectUri(), state: store.google.newState() }));
-};
+function signIn(loginHint) {
+  location.assign(buildAuthUrl({ clientId: store.google.clientId(), redirectUri: redirectUri(), state: store.google.newState(), loginHint }));
+}
+$("btnSignIn").onclick = () => signIn();
+$("btnAddAccount").onclick = () => signIn();
 $("btnSignOut").onclick = () => { store.google.setToken(null); msg("gMsg", "Signed out on this device.", true); refresh(); };
 
 async function loadCalendars() {
   const list = $("calList");
   list.textContent = "Loading your calendars…";
+  list.dataset.loaded = "1";
+  const found = [];
+  accountGroups = [];
   try {
-    calendars = await new CalendarClient({ accessToken: store.google.token().accessToken }).listCalendars();
-    list.dataset.loaded = "1";
-    // pick last time's calendars if they still exist, otherwise the primary one
-    selected.clear();
-    for (const id of store.google.selectedCalendars()) if (calendars.some(c => c.id === id)) selected.add(id);
-    if (!selected.size) { const p = calendars.find(c => c.primary) || calendars[0]; if (p) selected.add(p.id); }
-    list.innerHTML = calendars.map((c, i) => `<div class="cal" role="checkbox" tabindex="0" aria-checked="false" data-i="${i}">
-        <span class="box" aria-hidden="true"></span><span class="dot" style="background:${esc(c.backgroundColor || "#3b82f6")}"></span>
-        <div class="t"><div>${esc(c.summary)}${c.primary ? ' <span class="muted">(primary)</span>' : ""}</div><div class="hint">${esc(c.id)}</div></div></div>`).join("") || "No calendars found.";
-    list.querySelectorAll(".cal").forEach(el => {
-      const id = calendars[+el.dataset.i].id;
-      const toggle = () => {
-        selected.has(id) ? selected.delete(id) : selected.add(id);
-        store.google.setSelectedCalendars([...selected]);
-        paintCalendars();
-      };
-      el.onclick = toggle;
-      el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
-    });
-    paintCalendars();
+    // a new sign-in: its primary calendar's id is the account's address
+    const pending = store.google.pending();
+    let pendingCals = null;
+    if (pending) {
+      pendingCals = await new CalendarClient({ accessToken: pending.accessToken }).listCalendars();
+      const primary = pendingCals.find(c => c.primary) || pendingCals[0];
+      store.google.addAccount((primary && primary.id) || "Google account", pending);
+    }
+    for (const acct of store.google.accounts()) {
+      if (!acct.token) { accountGroups.push({ email: acct.email, signedOut: true }); continue; }
+      let cals;
+      try {
+        cals = pending && acct.token.accessToken === pending.accessToken ? pendingCals
+          : await new CalendarClient({ accessToken: acct.token.accessToken }).listCalendars();
+      } catch (e) {
+        if (!(e instanceof GoogleAuthError)) throw e;
+        store.google.dropToken(acct.email);
+        accountGroups.push({ email: acct.email, signedOut: true });
+        continue;
+      }
+      accountGroups.push({ email: acct.email, signedOut: false });
+      for (const c of cals) found.push({ ...c, account: acct.email, key: `${acct.email}/${c.id}` });
+    }
   } catch (e) {
     if (e instanceof GoogleAuthError) { store.google.setToken(null); refresh(); msg("gMsg", e.message); $("stepGoogle").open = true; }
     list.textContent = e.message;
+    return;
   }
+  calendars = found;
+  if (!store.google.token()) { refresh(); return; }
+  // last time's calendars if they still exist (older versions stored the bare calendar id), otherwise the primary one
+  selected.clear();
+  for (const k of store.google.selectedCalendars()) {
+    const c = calendars.find(x => x.key === k) || calendars.find(x => x.id === k);
+    if (c) selected.add(c.key);
+  }
+  if (!selected.size) { const p = calendars.find(c => c.primary) || calendars[0]; if (p) selected.add(p.key); }
+  renderCalendars();
+  refresh();
+}
+
+function renderCalendars() {
+  const list = $("calList");
+  const many = accountGroups.length > 1;
+  let html = "";
+  for (const g of accountGroups) {
+    if (many || g.signedOut) {
+      html += `<div class="acct"><span class="who">${esc(g.email)}</span>` +
+        (g.signedOut ? `<button class="link quiet" data-signin="${esc(g.email)}">Sign in again</button>` : "") +
+        `<button class="link quiet" data-remove="${esc(g.email)}">Remove</button></div>`;
+    }
+    html += calendars.map((c, i) => c.account !== g.email ? "" : `<div class="cal" role="checkbox" tabindex="0" aria-checked="false" data-i="${i}">
+        <span class="box" aria-hidden="true"></span><span class="dot" style="background:${esc(c.backgroundColor || "#3b82f6")}"></span>
+        <div class="t"><div>${esc(c.summary)}${c.primary ? ' <span class="muted">(primary)</span>' : ""}</div><div class="hint">${esc(c.id)}</div></div></div>`).join("");
+  }
+  list.innerHTML = html || "No calendars found.";
+  list.querySelectorAll(".cal").forEach(el => {
+    const c = calendars[+el.dataset.i];
+    const toggle = () => {
+      if (included(c)) return;
+      selected.has(c.key) ? selected.delete(c.key) : selected.add(c.key);
+      if (!adding) store.google.setSelectedCalendars([...selected]);
+      paintCalendars();
+    };
+    el.onclick = toggle;
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+  });
+  list.querySelectorAll("[data-signin]").forEach(b => b.onclick = () => signIn(b.dataset.signin));
+  list.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
+    store.google.removeAccount(b.dataset.remove);
+    if (!store.google.token()) { store.google.setToken(null); refresh(); return; }
+    loadCalendars();
+  });
+  $("btnAddAccount").hidden = !accountGroups.some(g => !g.signedOut);
+  paintCalendars();
+}
+
+/** Is this calendar already part of the analysis that calendars are being added to? */
+function included(c) {
+  return !!adding && (adding.keys.length ? adding.keys.includes(c.key) : adding.names.includes(c.summary));
 }
 
 function paintCalendars() {
   $("calList").querySelectorAll(".cal").forEach(el => {
-    const on = selected.has(calendars[+el.dataset.i].id);
-    el.classList.toggle("sel", on);
+    const c = calendars[+el.dataset.i];
+    const inc = included(c);
+    const on = inc || selected.has(c.key);
+    el.classList.toggle("sel", on && !inc);
+    el.classList.toggle("inc", inc);
     el.setAttribute("aria-checked", String(on));
+    el.setAttribute("aria-disabled", String(inc));
     el.querySelector(".box").textContent = on ? "✓" : "";
+    el.querySelector(".hint").textContent = inc ? "Already in this analysis" : c.id;
   });
-  const n = selected.size;
+  const n = [...selected].filter(k => !included(calendars.find(c => c.key === k) || {})).length;
   $("calCount").hidden = !calendars.length;
-  $("calCount").textContent = n ? `${n} calendar${n === 1 ? "" : "s"} selected. Meetings that appear in more than one are counted once.` : "Pick at least one calendar.";
+  $("calCount").textContent = adding
+    ? (n ? `${n} calendar${n === 1 ? "" : "s"} to add. Meetings already in the analysis are counted once.` : "Pick the calendars to add.")
+    : (n ? `${n} calendar${n === 1 ? "" : "s"} selected. Meetings that appear in more than one are counted once.` : "Pick at least one calendar.");
 }
+
+// ─── Adding calendars to an analysis ────────────────────────────
+async function startAdding(id) {
+  const rec = await store.analyses.get(id);
+  if (!rec) return;
+  store.addTo.set(id);
+  adding = { id, rec, keys: rec.calendarKeys || [], names: rec.result.meta.calendars || [rec.result.meta.calendar_name] };
+  selected.clear();
+  const m = rec.result.meta;
+  $("addText").innerHTML = `Adding calendars to <b>${esc(m.calendar_name)}</b>, for the same period (${esc(m.start_date)} → ${esc(m.end_date)}).`;
+  $("addBanner").hidden = false;
+  $("from").value = m.start_date.slice(0, 7); $("to").value = m.end_date.slice(0, 7);
+  $("from").disabled = $("to").disabled = true;
+  $("presets").hidden = true;
+  document.querySelectorAll("#stepRun [data-sample]").forEach(b => (b.hidden = true));
+  $("btnRun").textContent = "Add to analysis";
+  msg("runMsg", "");
+  if (location.hash !== "#/") location.hash = "#/";
+  $("stepRun").open = true;
+  if (!store.google.token()) { $("stepGoogle").open = true; msg("runMsg", "Sign in to Google first (step 1)."); }
+  if (calendars.length) renderCalendars();
+  setTimeout(() => $("stepRun").scrollIntoView({ block: "start" }), 60);   // after the page switches from the dashboard
+}
+
+function stopAdding() {
+  if (!adding && !store.addTo.get()) return;
+  adding = null;
+  store.addTo.set("");
+  $("addBanner").hidden = true;
+  $("from").disabled = $("to").disabled = false;
+  $("presets").hidden = false;
+  preset(6);
+  document.querySelectorAll("#stepRun [data-sample]").forEach(b => (b.hidden = false));
+  $("btnRun").textContent = "Analyze";
+  selected.clear();
+  for (const k of store.google.selectedCalendars()) { const c = calendars.find(x => x.key === k || x.id === k); if (c) selected.add(c.key); }
+  if (calendars.length) renderCalendars();
+}
+$("btnAddCancel").onclick = stopAdding;
 
 // ─── AI ─────────────────────────────────────────────────────────
 function onProvider() {
@@ -310,11 +428,11 @@ preset(6);
 document.querySelectorAll("[data-sample]").forEach(b => b.onclick = () => { $("stepRun").open = true; run({ source: "sample" }); });
 $("btnRun").onclick = () => {
   if (!store.google.token()) return msg("runMsg", "Connect Google Calendar first (step 1), or analyze the sample data.");
-  const picked = calendars.filter(c => selected.has(c.id));   // in the list's order
-  if (!picked.length) return msg("runMsg", "Pick at least one calendar above.");
+  const picked = calendars.filter(c => selected.has(c.key) && !included(c));   // in the list's order
+  if (!picked.length) return msg("runMsg", adding ? "Pick at least one calendar to add." : "Pick at least one calendar above.");
   const range = monthRange($("from").value, $("to").value);
   if (!range) return msg("runMsg", "Choose a valid date range.");
-  run({ source: "google", calendars: picked, range });
+  run({ source: "google", calendars: picked, range, adding });
 };
 
 async function fetchJSON(path) {
@@ -347,23 +465,32 @@ async function run(job) {
       meta = { calendar_name: sample.calendar_name || "Sample calendar", start_date: events[0].start.slice(0, 10), end_date: events[events.length - 1].start.slice(0, 10), source: "sample" };
     } else {
       cfg = loadConfig(store.settings.get());
-      const client = new CalendarClient({ accessToken: store.google.token().accessToken });
+      const prev = job.adding ? job.adding.rec.result : null;
+      const names = nameCalendars(job.calendars, prev ? prev.meta.calendars || [prev.meta.calendar_name] : []);
       const sources = [];
       for (const [i, cal] of job.calendars.entries()) {
+        const acct = store.google.accounts().find(a => a.email === cal.account);
+        if (!acct || !acct.token) throw new GoogleAuthError(`Sign in to ${cal.account} again to read “${cal.summary}”.`);
+        const client = new CalendarClient({ accessToken: acct.token.accessToken });
         const label = job.calendars.length > 1 ? `${cal.summary} (${i + 1}/${job.calendars.length})` : cal.summary;
         progress({ message: `Fetching ${label}…`, percent: 3 + Math.floor((9 * i) / job.calendars.length) });
         try {
           const evs = await client.getEvents(cal.id, job.range.timeMin, job.range.timeMax,
             n => progress({ message: `Fetching ${label}… ${n} events`, percent: 3 + Math.floor((9 * i) / job.calendars.length) }));
-          sources.push({ name: cal.summary || cal.id, events: evs });
+          sources.push({ name: names[i], events: evs });
         } catch (e) {
           if (e instanceof GoogleAuthError) throw e;
           throw new Error(`Couldn't read the calendar “${cal.summary || cal.id}”: ${e.message}`);
         }
       }
-      events = mergeCalendars(sources);
-      const names = sources.map(x => x.name);
-      meta = { calendar_name: names.join(" + "), calendars: names, start_date: job.range.startDate, end_date: job.range.endDate, source: "google" };
+      if (prev) {
+        events = extendCalendars(prev.events || [], sources);
+        const all = [...(prev.meta.calendars || [prev.meta.calendar_name]), ...names];
+        meta = { calendar_name: all.join(" + "), calendars: all, start_date: prev.meta.start_date, end_date: prev.meta.end_date, source: "google", ai: prev.meta.ai };
+      } else {
+        events = mergeCalendars(sources);
+        meta = { calendar_name: names.join(" + "), calendars: names, start_date: job.range.startDate, end_date: job.range.endDate, source: "google" };
+      }
     }
     if (!events.length) { progress({ message: "", percent: 0 }); msg("runMsg", "No events in that date range."); return; }
     const known = new Set(cfg.highlighted.map(h => h.name.toLowerCase()));
@@ -371,9 +498,13 @@ async function run(job) {
 
     const ai = currentAI();
     if (ai) ai.onWait = ms => progress({ message: `The AI asked to slow down (free tiers allow only a few requests a minute). Waiting ${Math.ceil(ms / 1000)}s…`, percent: lastPercent });
-    const result = await runAnalysis(events, cfg, { ai, progress, meta });
-    const id = `${slugify(meta.calendar_name)}-${Date.now().toString(36)}`;
-    await store.analyses.put({ id, created: new Date().toISOString(), meta: result.meta, result });
+    const add = job.adding;
+    const result = await runAnalysis(events, cfg, { ai, progress, meta, reuse: add ? add.rec.result : null });
+    const id = add ? add.id : `${slugify(meta.calendar_name)}-${Date.now().toString(36)}`;
+    const calendarKeys = job.source === "google" ? [...(add ? add.rec.calendarKeys || [] : []), ...job.calendars.map(c => c.key)] : [];
+    await store.analyses.put({ id, created: add ? add.rec.created : new Date().toISOString(), updated: add ? new Date().toISOString() : undefined,
+      meta: result.meta, result, calendarKeys });
+    if (add) stopAdding();
     msg("runMsg", `Done: ${result.meta.meetings_count} meetings, ${result.meta.organizations_count} organizations.`, true);
     await loadPast();
     location.hash = `#/a/${encodeURIComponent(id)}`;
@@ -417,6 +548,7 @@ async function showDashboard(id) {
   dashboard = window.CalendarDashboard.mount($("dashboard"), dashboardData(r), {
     actions: [
       { label: "✨ Ask my AI app", onClick: () => openAsk(r) },
+      ...(r.meta.source === "google" && r.events ? [{ menu: true, label: "Add calendars", hint: "From any of your Google accounts. Updates this analysis", onClick: () => startAdding(id) }] : []),
       { menu: true, label: "Save snapshot", hint: "The whole dashboard in one file. Opens offline; keep it or send it", onClick: () => exportDashboard(r) },
       { menu: true, label: "Download data (.zip)", hint: "Advanced: all tables and notes, for spreadsheets or the command line", onClick: () => downloadData(r) },
       { menu: true, danger: true, label: "Delete this analysis", hint: "Removes it from this device", onClick: () => deleteAnalysis(id) },
@@ -473,3 +605,4 @@ if (incoming?.open) $(incoming.open).open = true;
 else if (store.google.token()) $("stepRun").open = true;
 else $("stepGoogle").open = true;
 route();
+if (store.addTo.get()) startAdding(store.addTo.get());

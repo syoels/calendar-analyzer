@@ -22,7 +22,7 @@ Either way, the page walks you through everything:
 1. **Connect Google Calendar.** Step-by-step instructions to create a free Google *Client ID* (about 5 minutes, once). The page shows the exact values to paste. Then sign in.
 2. **Connect an AI (optional).** Pick a provider, tap **Get a key** (it opens the provider's key page), copy the key, come back and tap **Paste key**. The app picks a model and tests the connection. Google Gemini has a free tier; see the privacy note below.
 3. **Your settings (optional).** Who you are, your colleagues, your categories, organizations to highlight. *Export* and *Import* move them between devices.
-4. **Choose one or more calendars and the dates, then tap Analyze.** Calendars you pick are analysed together. A meeting that appears in several of them counts once. The dashboard opens when it's done.
+4. **Choose one or more calendars and the dates, then tap Analyze.** Calendars you pick are analysed together. A meeting that appears in several of them counts once. The dashboard opens when it's done. Calendars from another Google account can join too: tap **+ Add another Google account** below the list.
 
 Want to look around first? Tap **Try it with fictional sample data**. No Google account is needed.
 
@@ -39,7 +39,7 @@ One dashboard, with filters that apply to every view: period, categories, calend
 | **Organizations / People** | Sortable lists |
 | **Notes** | A summary of what changed; written by the AI when one is connected |
 
-Tap any organization for its details: research (with AI), people, and every meeting. The **⋮** menu has **Save snapshot**, which gives you the whole dashboard as one HTML file. It opens offline on any device and can be sent to someone as is. Your analyses live only in this browser, so a snapshot is also your backup. **Download data (.zip)** holds every table and note (`meetings.csv`, `organizations.csv`, `personas.csv`, `notes.md`, …), for spreadsheets or the command line.
+Tap any organization for its details: research (with AI), people, and every meeting. The **⋮** menu has **Save snapshot**, which gives you the whole dashboard as one HTML file. It opens offline on any device and can be sent to someone as is. Your analyses live only in this browser, so a snapshot is also your backup. **Download data (.zip)** holds every table and note (`meetings.csv`, `organizations.csv`, `personas.csv`, `notes.md`, …), for spreadsheets or the command line. **Add calendars** adds more calendars, from any of your accounts, to the same analysis and period. Only the new meetings go to the AI; earlier answers are kept.
 
 ### With and without AI
 
@@ -59,7 +59,7 @@ With AI connected, event titles, times, attendees and short descriptions go **di
 
 ## Sharing a setup
 
-Someone who already created a Google Client ID can add others as *test users* in Google Cloud and share a link that fills it in: `https://syoels.github.io/calendar-analyzer/?gcid=<client-id>`. Each person still signs in with their own Google account, and nothing is shared between them.
+Someone who already created a Google Client ID can add others as *test users* in Google Cloud and share a link that fills it in: `https://syoels.github.io/calendar-analyzer/?gcid=<client-id>`. Each person still signs in with their own Google account, and nothing is shared between them. While the Client ID is in testing, every Google account used with it must be a test user, including your own second account.
 
 ## Command line (optional)
 

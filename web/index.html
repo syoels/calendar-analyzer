@@ -58,7 +58,7 @@
         <p class="hint">Read-only. Your calendar goes from Google straight to this device and nowhere else. <a href="privacy.html">Privacy policy</a></p>
       </div>
       <div id="gDone" hidden>
-        <p class="muted">Signed in with read-only access <span id="gExpiry"></span>. <button class="link" id="btnSignOut">Sign out</button></p>
+        <p class="muted">Signed in with read-only access<span id="gWho"></span> <span id="gExpiry"></span>. <button class="link" id="btnSignOut">Sign out</button></p>
       </div>
       <div class="msg" id="gMsg" role="status"></div>
       <p class="hint">No Google account handy? <button class="link" data-sample>Try it with fictional sample data</button>.</p>
@@ -167,13 +167,15 @@
   <details class="step" id="stepRun">
     <summary><span class="num">4</span><span class="title">Choose calendars and run</span><span class="state" id="stRun"></span></summary>
     <div class="body">
+      <div id="addBanner" class="note" hidden><span id="addText"></span> <button class="link" id="btnAddCancel">Cancel</button></div>
       <div id="calList" class="muted">Connect Google Calendar first, or use the sample data.</div>
       <p class="hint" id="calCount" hidden></p>
+      <button class="link quiet" id="btnAddAccount" hidden>+ Add another Google account</button>
       <div class="row">
         <div class="field"><label for="from">From</label><input type="month" id="from"></div>
         <div class="field"><label for="to">To</label><input type="month" id="to"></div>
       </div>
-      <div class="presets"><button class="secondary" data-preset="3">3 months</button><button class="secondary" data-preset="6">6 months</button><button class="secondary" data-preset="12">12 months</button></div>
+      <div class="presets" id="presets"><button class="secondary" data-preset="3">3 months</button><button class="secondary" data-preset="6">6 months</button><button class="secondary" data-preset="12">12 months</button></div>
       <div class="field"><label for="runHighlights">Extra organizations to highlight this run</label><textarea id="runHighlights" placeholder="one per line"></textarea></div>
       <div class="row">
         <button id="btnRun">Analyze</button>

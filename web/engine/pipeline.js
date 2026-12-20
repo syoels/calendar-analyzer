@@ -28,12 +28,15 @@ const startTime = ev => {
  * calendar (same iCal UID — or event id — and the same start) is kept once.
  * The inputs are not modified.
  */
+/** How a meeting is recognised across calendars and runs: its iCal UID (or event id) plus its start. */
+export const eventKey = ev => `${ev.ical_uid || ev.event_id || ""}\u0000${ev.start || ""}`;
+
 export function mergeCalendars(sources) {
   const byKey = new Map();
   const out = [];
   for (const { name, events } of sources || []) {
     for (const ev of events || []) {
-      const key = `${ev.ical_uid || ev.event_id || ""}\u0000${ev.start || ""}`;
+      const key = eventKey(ev);
       const seen = byKey.get(key);
       if (seen) {
         if (!seen.calendars.includes(name)) seen.calendars.push(name);
@@ -47,27 +50,62 @@ export function mergeCalendars(sources) {
   return out.map((e, i) => [e, i]).sort((a, b) => startTime(a[0]) - startTime(b[0]) || a[1] - b[1]).map(([e]) => e);
 }
 
+/** Add calendars to an analysis's stored (already merged) events. The stored events are not changed. */
+export function extendCalendars(events, sources) {
+  const byName = new Map();
+  for (const ev of events || []) {
+    for (const name of ev.calendars && ev.calendars.length ? ev.calendars : ["Calendar"]) {
+      if (!byName.has(name)) byName.set(name, []);
+      byName.get(name).push(ev);
+    }
+  }
+  return mergeCalendars([...[...byName].map(([name, evs]) => ({ name, events: evs })), ...(sources || [])]);
+}
+
+/** Display names for calendars ({ summary, id, account }): the account is added only where names repeat. */
+export function nameCalendars(cals, taken = []) {
+  const base = c => c.summary || c.id || "Calendar";
+  const count = new Counter([...cals.map(base), ...taken]);
+  const used = new Set(taken);
+  return cals.map(c => {
+    let name = count.get(base(c)) > 1 && c.account ? `${base(c)} (${c.account})` : base(c);
+    for (let i = 2; used.has(name); i++) name = `${base(c)} (${i})`;
+    used.add(name);
+    return name;
+  });
+}
+
 /**
  * Run everything. Returns a plain, JSON-serializable result:
  * { meta, meetings, personas, organizations, research, researchFields, notes, summary, config, events }
  */
-export async function runAnalysis(events, cfg, { ai = null, progress = () => {}, today = todayYMD(), meta = {} } = {}) {
+export async function runAnalysis(events, cfg, { ai = null, progress = () => {}, today = todayYMD(), meta = {}, reuse = null } = {}) {
   progress({ message: `Reading ${events.length} events with rules…`, percent: 15 });
   const rows = analyzeEvents(events, cfg);
 
+  // earlier AI answers (from the analysis being extended) are applied again instead of asked again
+  const earlier = (reuse && reuse.aiAnswers) || {};
+  const aiAnswers = {};
   const engine = ai ? new AnalysisEngine(ai, cfg) : null;
-  if (engine) {
-    await engine.enrich(rows, (done, total) => progress({
-      message: `AI is reviewing meetings (${done}/${total})…`, percent: 20 + Math.floor((45 * done) / Math.max(1, total)) }));
+  const known = rows.filter(r => earlier[eventKey(r._event)]);
+  if (engine || known.length) {
+    const fresh = engine ? rows.filter(r => !earlier[eventKey(r._event)]) : [];
+    await (engine || new AnalysisEngine(null, cfg)).enrich(rows, (done, total) => progress({
+      message: `AI is reviewing meetings (${done}/${total})…`, percent: 20 + Math.floor((45 * done) / Math.max(1, total)) }),
+      { known: r => earlier[eventKey(r._event)], only: fresh });
+    for (const r of rows) if (r._aiAnswer) aiAnswers[eventKey(r._event)] = r._aiAnswer;
   }
 
   progress({ message: "Building tables…", percent: 68 });
   const { meetings, personas, organizations } = buildTables(rows);
 
   const research = {};
+  const earlierResearch = (reuse && reuse.research) || {};
+  const wanted = new Set(cfg.research.categories || []);
+  const chosen = organizations.filter(o => !wanted.size || wanted.has(o.category)).slice(0, Math.max(0, Number(cfg.research.max_orgs) || 0));
+  for (const o of organizations) if (earlierResearch[o.organization]) research[o.organization] = earlierResearch[o.organization];
   if (engine) {
-    const wanted = new Set(cfg.research.categories || []);
-    const orgs = organizations.filter(o => !wanted.size || wanted.has(o.category)).slice(0, Math.max(0, Number(cfg.research.max_orgs) || 0));
+    const orgs = chosen.filter(o => !research[o.organization]);
     for (let i = 0; i < orgs.length; i += 10) {   // 10 organizations per request
       const chunk = orgs.slice(i, i + 10);
       progress({ message: `AI is researching organizations (${Math.min(i + 10, orgs.length)}/${orgs.length})…`,
@@ -95,7 +133,7 @@ export async function runAnalysis(events, cfg, { ai = null, progress = () => {},
       meetings_count: meetings.length,
       personas_count: personas.length,
       organizations_count: organizations.length,
-      ai: ai ? ai.describe() : null,
+      ai: ai ? ai.describe() : (Object.keys(aiAnswers).length && meta.ai) || null,
       research_count: Object.keys(research).length,
     },
     meetings, personas, organizations, research,
@@ -103,6 +141,7 @@ export async function runAnalysis(events, cfg, { ai = null, progress = () => {},
     notes, summary,
     config: publicView(cfg, categoriesOf(meetings)),
     events,
+    aiAnswers,
   };
 }
 

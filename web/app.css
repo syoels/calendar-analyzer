@@ -82,3 +82,13 @@ details.sub summary { cursor: pointer; color: #60a5fa; margin: 12px 0 4px; }
 .modal-card header .link { font-size: 20px; padding: 4px 8px; }
 .modal-card textarea { min-height: 180px; margin-top: 6px; font-size: 12.5px; }
 @media (min-width: 640px) { .modal { align-items: center; } .modal-card { border-radius: 16px; } }
+
+/* several Google accounts; adding calendars to an analysis */
+.acct { display: flex; align-items: baseline; gap: 10px; margin: 14px 2px 2px; font-size: 12.5px; color: #64748b; }
+.acct .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct:first-child { margin-top: 0; }
+button.link.quiet { color: #64748b; font-size: 13px; font-weight: 400; margin: 2px 2px 8px; }
+button.link.quiet:hover { color: #94a3b8; }
+.cal.inc { cursor: default; opacity: .65; }
+.cal.inc .box { background: #475569; border-color: #475569; }
+.note { border: 1px solid #334155; background: #0f172a; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; }

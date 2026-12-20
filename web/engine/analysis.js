@@ -45,11 +45,21 @@ export class AnalysisEngine {
       "- Reply with JSON only.";
   }
 
-  async enrich(rows, progress) {
+  /**
+   * Ask the AI about meetings and merge the answers. Options: known(row) → an earlier answer to apply
+   * instead of asking; only → the rows to ask about (default: all rows without an earlier answer).
+   * Each answer used is kept on the row as row._aiAnswer, so it can be reused later.
+   */
+  async enrich(rows, progress, { known = () => null, only = null } = {}) {
+    for (const r of rows) {
+      const item = known(r);
+      if (item) { this.merge(r, item); r._aiAnswer = item; }
+    }
+    const ask = only || rows.filter(r => !r._aiAnswer);
     const bs = Math.max(1, parseInt(this.cfg.analysis?.batch_size, 10) || 20);
-    for (let i = 0; i < rows.length; i += bs) {
-      const chunk = rows.slice(i, i + bs);
-      if (progress) progress(i, rows.length);
+    for (let i = 0; i < ask.length; i += bs) {
+      const chunk = ask.slice(i, i + bs);
+      if (progress) progress(i, ask.length);
       let results;
       try {
         results = await this.enrichChunk(chunk);
@@ -61,7 +71,12 @@ export class AnalysisEngine {
       for (const item of Array.isArray(results) ? results : []) {
         if (item && typeof item === "object" && Number.isInteger(item.index)) byIndex.set(item.index, item);
       }
-      chunk.forEach((r, idx) => { if (byIndex.has(idx)) this.merge(r, byIndex.get(idx)); });
+      chunk.forEach((r, idx) => {
+        if (!byIndex.has(idx)) return;
+        const { index, ...item } = byIndex.get(idx);
+        this.merge(r, item);
+        r._aiAnswer = item;
+      });
     }
     this.renameConfirmed(rows);
     return rows;

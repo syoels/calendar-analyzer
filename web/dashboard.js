@@ -710,7 +710,7 @@
     return {
       openOrg,
       setView(id) { state.view = id; renderView(); },
-      destroy() { closeMenu(); if (ro) ro.disconnect(); document.removeEventListener("keydown", onKey); tip.remove(); el.innerHTML = ""; el.classList.remove("cd", "sheet-open"); },
+      destroy() { closeMenu(); clearTimeout(timer); if (ro) ro.disconnect(); document.removeEventListener("keydown", onKey); tip.remove(); el.innerHTML = ""; el.classList.remove("cd", "sheet-open"); },
     };
   }
 

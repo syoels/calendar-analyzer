@@ -111,21 +111,25 @@ class BrowserApp(unittest.TestCase):
         ctx = self.browser.new_context(accept_downloads=True, **kw)
         if clipboard:
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=self.base.rstrip("/"))
-        self.ai_requests, self.google_requests, self.errors = [], [], []
+        self.ai_requests, self.ai_prompts, self.google_requests, self.errors = [], [], [], []
+        self.next_account = "work@example"     # which account the next Google sign-in picks
 
         def auth(route):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)
             self.google_requests.append(("auth", q))
-            frag = urllib.parse.urlencode({"access_token": "fake-token", "expires_in": "3600", "token_type": "Bearer",
+            token = "fake-token" if self.next_account == "work@example" else "fake-token-2"
+            frag = urllib.parse.urlencode({"access_token": token, "expires_in": "3600", "token_type": "Bearer",
                                            "scope": SCOPE, "state": q["state"][0]})
             route.fulfill(status=302, headers={"Location": q["redirect_uri"][0] + "#" + frag})
 
         def calendar(route):
             url = route.request.url
             self.google_requests.append(("api", url, route.request.headers.get("authorization")))
+            second = route.request.headers.get("authorization") == "Bearer fake-token-2"
             if url.split("?")[0].endswith("/users/me/calendarList"):
-                body = {"items": [{"id": "work@example", "summary": "Work", "primary": True}, {"id": "other", "summary": "Other"}]}
-            elif "/calendars/other/events" in url:
+                body = {"items": [{"id": "me@second.example", "summary": "Family", "primary": True}, {"id": "team@second.example", "summary": "Work"}]} if second else \
+                       {"items": [{"id": "work@example", "summary": "Work", "primary": True}, {"id": "other", "summary": "Other"}]}
+            elif "/calendars/other/events" in url or "/calendars/me%40second.example/events" in url:
                 body = {"items": other_calendar_events()}
             else:
                 body = {"items": google_events()}
@@ -142,6 +146,7 @@ class BrowserApp(unittest.TestCase):
                 return route.fulfill(status=200, content_type="application/json", headers=cors,
                                      body=json.dumps({"data": [{"id": "fake-model-b"}, {"id": "fake-model-a"}]}))
             body = json.loads(req.post_data)
+            self.ai_prompts.append(body["messages"][0]["content"])
             text = fake_ai_text(body["messages"][0]["content"])
             route.fulfill(status=200, content_type="application/json", headers=cors,
                           body=json.dumps({"content": [{"type": "text", "text": text}]}))
@@ -174,7 +179,7 @@ class BrowserApp(unittest.TestCase):
         ctx.route("https://console.anthropic.com/**", lambda r: r.fulfill(status=200, body="key page"))
         ctx.route("https://aistudio.google.com/**", lambda r: r.fulfill(status=200, body="key page"))
         page = ctx.new_page()
-        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        page.on("pageerror", lambda e: self.errors.append(str(e) + " @ " + (e.stack or "")))
         page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
         return ctx, page
 
@@ -260,7 +265,7 @@ class BrowserApp(unittest.TestCase):
             self.assertEqual(visible, ["✨ Ask my AI app", "⋮"])
             page.click(".cd-menubtn")
             items = page.locator(".cd-menu [role=menuitem] b").all_text_contents()
-            self.assertEqual(items, ["Save snapshot", "Download data (.zip)", "Delete this analysis"])
+            self.assertEqual(items, ["Add calendars", "Save snapshot", "Download data (.zip)", "Delete this analysis"])
             box = page.locator(".cd-menu").bounding_box()                    # fully on screen at 390px
             self.assertGreaterEqual(box["x"], 0)
             self.assertLessEqual(box["x"] + box["width"], 390)
@@ -356,6 +361,113 @@ class BrowserApp(unittest.TestCase):
             whens = page.locator(".cd-sheet .mtg .when").all_text_contents()
             self.assertEqual(sum("Work, Other" in w for w in whens), 1)
             self.assertEqual(len(whens), len(set(whens)), "a meeting is listed twice")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_phone_second_google_account(self):
+        ctx, page = self.context(**PHONE)
+        try:
+            self.sign_in(page)
+            self.assertEqual(page.locator(".cal").count(), 2)
+            self.assertEqual(page.locator(".acct").count(), 0)                 # one account: no account headings
+            add = page.locator("#btnAddAccount")
+            self.assertTrue(add.is_visible())
+            self.assertIn("quiet", add.get_attribute("class"))                  # subtle, not a main button
+
+            self.next_account = "me@second.example"
+            add.click()
+            page.wait_for_selector(".acct >> nth=1")
+            auths = [g[1] for g in self.google_requests if g[0] == "auth"]
+            self.assertEqual(auths[-1]["prompt"], ["select_account"])           # Google asks which account
+            self.assertEqual(auths[-1]["scope"], [SCOPE])
+            self.assertEqual(page.locator(".acct .who").all_text_contents(), ["work@example", "me@second.example"])
+            self.assertEqual(page.locator(".cal").count(), 4)
+            self.assertIn("2 accounts", page.text_content("#gDone"))
+            page.locator('.cal:has-text("Family")').tap()
+            self.assertEqual(page.locator(".cal.sel").count(), 2)
+
+            page.reload()                                                      # both accounts and the choice are remembered
+            page.wait_for_selector(".acct >> nth=1")
+            self.assertEqual(page.locator(".cal.sel").count(), 2)
+
+            open_step(page, "stepRun")
+            page.click("#btnRun")
+            page.wait_for_selector(".cd .cd-kpis .cd-kpi", timeout=30000)
+            events = {g[1].split("/calendars/")[1].split("/")[0]: g[2] for g in self.google_requests if g[0] == "api" and "/events" in g[1]}
+            self.assertEqual(events, {"work%40example": "Bearer fake-token", "me%40second.example": "Bearer fake-token-2"})  # each with its own account
+            self.assertEqual(page.text_content(".cd h1"), "Work + Family")
+
+            page.click("#btnBack")
+            open_step(page, "stepRun")
+            page.locator('.acct:has-text("me@second.example") [data-remove]').click()
+            page.wait_for_function("document.querySelectorAll('.cal').length === 2")
+            self.assertEqual(page.locator(".acct").count(), 0)
+            self.assertNotIn("fake-token-2", page.evaluate("JSON.stringify(sessionStorage) + JSON.stringify(localStorage)"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_phone_add_calendars_to_an_analysis(self):
+        ctx, page = self.context(**PHONE)
+        try:
+            self.sign_in(page)
+            page.evaluate("""sessionStorage.setItem('ca.ai', JSON.stringify({provider: 'anthropic', apiKey: 'sk-test-key', model: 'fake-model-a', baseUrl: ''}))""")
+            page.reload()
+            page.wait_for_selector(".cal.sel")
+            open_step(page, "stepRun")
+            page.click("#btnRun")
+            page.wait_for_selector(".cd .cd-kpis .cd-kpi", timeout=30000)
+            first_url = page.url
+            self.assertEqual(page.text_content(".cd h1"), "Work")
+            asked_before = len([p for p in self.ai_prompts if "--- EVENT" in p])
+            self.assertGreater(asked_before, 0)
+
+            # Cancel leaves everything as it was
+            menu(page, "Add calendars")
+            page.wait_for_selector("#addBanner:not([hidden])")
+            self.assertIn("Work", page.text_content("#addBanner"))
+            page.click("#btnAddCancel")
+            self.assertTrue(page.is_hidden("#addBanner"))
+            self.assertEqual(page.locator(".cal.inc").count(), 0)
+            self.assertFalse(page.is_disabled("#from"))
+
+            page.goto(first_url)
+            page.wait_for_selector(".cd .cd-kpis .cd-kpi")
+            menu(page, "Add calendars")
+            page.wait_for_selector("#addBanner:not([hidden])")
+            self.assertTrue(page.locator("#stepRun").evaluate("e => e.open"))
+            work = page.locator('.cal:has-text("Work")')
+            self.assertIn("inc", work.get_attribute("class"))                  # already in the analysis
+            self.assertIn("Already in this analysis", work.text_content())
+            self.assertEqual(work.get_attribute("aria-disabled"), "true")
+            work.tap(force=True)
+            self.assertIn("inc", work.get_attribute("class"))                  # can't be unticked
+            self.assertTrue(page.is_disabled("#from") and page.is_disabled("#to"))   # same period as the analysis
+            self.assertTrue(page.is_hidden("[data-sample]"))
+            self.assertEqual(page.text_content("#btnRun").strip(), "Add to analysis")
+            page.locator('.cal:has-text("Other")').tap()
+            self.assertIn("1 calendar to add", page.text_content("#calCount"))
+
+            self.google_requests.clear()
+            prompts_before = len(self.ai_prompts)
+            page.click("#btnRun")
+            page.wait_for_function("document.querySelector('.cd h1') && document.querySelector('.cd h1').textContent === 'Work + Other'", timeout=30000)
+            self.assertEqual(page.url, first_url)                               # the same analysis, updated
+            fetched = [g[1] for g in self.google_requests if g[0] == "api" and "/events" in g[1]]
+            self.assertTrue(fetched and all("/calendars/other/events" in u for u in fetched), fetched)   # only the new calendar
+            new_prompts = [p for p in self.ai_prompts[prompts_before:] if "--- EVENT" in p]
+            sent = re.findall(r"^Title: (.*)$", "\n".join(new_prompts), re.M)
+            self.assertEqual(sorted(sent), ["Freshorg intro 1", "Freshorg intro 2"])    # only the new meetings go to the AI
+            page.click('.cd-tab[data-view="organizations"]')
+            self.assertIn("Freshorg", page.text_content(".cd-table"))
+
+            page.click("#btnBack")
+            page.wait_for_selector("#past .past")
+            self.assertEqual(page.locator("#past .past").count(), 1)
+            self.assertTrue(page.is_hidden("#addBanner"))                      # back to normal
+            self.assertFalse(page.is_disabled("#from"))
+            self.assertEqual(page.text_content("#btnRun").strip(), "Analyze")
             self.assertEqual(self.errors, [])
         finally:
             ctx.close()
