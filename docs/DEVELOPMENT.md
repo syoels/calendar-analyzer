@@ -8,7 +8,7 @@ npm test                    # node --test && python -m unittest; should end gree
 python app.py               # run the app at http://localhost:5050
 ```
 
-- **Needed:** Node 20+ (engine tests and CLI) and Python 3.9+ (local server and its tests). There's nothing to `npm install`; the project has no dependencies.
+- **Needed:** Node 20+ (engine tests and CLI) and Python 3.10+ (local server and its tests). There's nothing to `npm install`; the project has no dependencies.
 - **Optional:** the end-to-end browser tests need `pip install playwright && python -m playwright install chromium`.
 
 ## How it fits together

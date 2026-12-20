@@ -10,7 +10,7 @@ It works for any kind of work. You decide what the categories are. AI is optiona
 
 **On a phone or any device:** open **https://syoels.github.io/calendar-analyzer/**. Nothing to install. On a phone, *Add to Home Screen* makes it behave like an app.
 
-**On your computer**, if you'd rather run your own copy (needs [Python 3.9+](https://www.python.org/downloads/)):
+**On your computer**, if you'd rather run your own copy (needs [Python 3.10+](https://www.python.org/downloads/)):
 
 ```bash
 git clone https://github.com/syoels/calendar-analyzer && cd calendar-analyzer
