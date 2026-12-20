@@ -4,14 +4,14 @@
 
 Connect Google Calendar and get one interactive dashboard: who you meet, how often, how each relationship develops, and where your time goes. It runs entirely in your browser, on your phone or computer. There's no server, no sign-up, and Google access is read-only.
 
-![A made-up BI team lead's half year: overview, timelines, engagement, categories, an account's details and AI notes](docs/demo.gif)
+![The timeline of a made-up founder's half year: a big client fades out, a pilot becomes the main account, one investor says yes and another passes, hiring starts, a referral turns into a new client](docs/demo.gif)
 
-<sub>The demo uses an invented calendar: a BI team lead at a small analytics consultancy, with made-up clients, partners and people.</sub>
+<sub>One row per organization, one dot per meeting. The demo calendar is invented: Jordan, who runs a small analytics studio, with made-up clients, investors and people.</sub>
 
 ## Why you'd use it
 
-- **See your accounts at a glance.** Most-met organizations, new ones, and the ones that went quiet.
-- **Follow each relationship over time.** First meeting, follow-ups, more people joining, in-person visits.
+- **Read the story on a timeline.** Every relationship on one line: when it started, when it sped up, when it went quiet, and the meetings that mattered.
+- **See your accounts at a glance.** Most-met organizations, new ones, and the ones that went quiet. Spans show first meeting to last, with follow-ups, more people joining and in-person visits.
 - **Know where the week goes.** Clients, partners, vendors, internal: categories you define, per week or as shares.
 - **Open any organization.** Its people, every meeting, and, with AI, what it does and what each meeting was likely about.
 - **Get the story in words.** With AI, notes on what's growing, what's slipping and what needs a follow-up. Without an AI key, **✨ Ask my AI app** sends a summary to Claude, Gemini or ChatGPT, with no names or meeting titles in it.
