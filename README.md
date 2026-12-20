@@ -1,112 +1,73 @@
 # Calendar Analyzer
 
-See who you meet, how often, and how each relationship develops, straight from your Google Calendar. One interactive dashboard holds timelines, engagement spans, category mix and organization details.
+**Your calendar already knows which relationships are growing and which are going quiet. This shows you.**
 
-It runs **entirely in your browser, on any device**: phone, tablet or computer. Your calendar, your AI key and your results stay on that device; there is no server of ours. Calendar access is **read-only**.
+Connect Google Calendar and get one interactive dashboard: who you meet, how often, how each relationship develops, and where your time goes. It runs entirely in your browser, on your phone or computer. There's no server, no sign-up, and Google access is read-only.
 
-It works for any kind of work. You decide what the categories are. AI is optional: connect Anthropic, OpenAI, Google Gemini or any OpenAI-compatible service with your own key, or use none.
+![A made-up BI team lead's half year: overview, timelines, engagement, categories, an account's details and AI notes](docs/demo.gif)
 
-## Use it
+<sub>The demo uses an invented calendar: a BI team lead at a small analytics consultancy, with made-up clients, partners and people.</sub>
 
-**On a phone or any device:** open **https://syoels.github.io/calendar-analyzer/**. Nothing to install. On a phone, *Add to Home Screen* makes it behave like an app.
+## Why you'd use it
 
-**On your computer**, if you'd rather run your own copy (needs [Python 3.10+](https://www.python.org/downloads/)):
+- **See your accounts at a glance.** Most-met organizations, new ones, and the ones that went quiet.
+- **Follow each relationship over time.** First meeting, follow-ups, more people joining, in-person visits.
+- **Know where the week goes.** Clients, partners, vendors, internal: categories you define, per week or as shares.
+- **Open any organization.** Its people, every meeting, and, with AI, what it does and what each meeting was likely about.
+- **Get the story in words.** With AI, notes on what's growing, what's slipping and what needs a follow-up. Without an AI key, **✨ Ask my AI app** sends a summary to Claude, Gemini or ChatGPT, with no names or meeting titles in it.
+- **Combine calendars** from several Google accounts. A meeting that's in more than one calendar counts once. You can add calendars to an analysis later.
+- **Keep it or share it.** Save the dashboard as one file that opens offline anywhere, or download the data for a spreadsheet.
 
-```bash
-git clone https://github.com/syoels/calendar-analyzer && cd calendar-analyzer
-python app.py
-```
+## Setup
 
-Either way, the page walks you through everything:
+Takes about 10 minutes, once. After that it's one tap.
 
-1. **Connect Google Calendar.** Step-by-step instructions to create a free Google *Client ID* (about 5 minutes, once). The page shows the exact values to paste. Then sign in.
-2. **Connect an AI (optional).** Pick a provider, tap **Get a key** (it opens the provider's key page), copy the key, come back and tap **Paste key**. The app picks a model and tests the connection. Google Gemini has a free tier; see the privacy note below.
-3. **Your settings (optional).** Who you are, your colleagues, your categories, organizations to highlight. *Export* and *Import* move them between devices.
-4. **Choose one or more calendars and the dates, then tap Analyze.** Calendars you pick are analysed together. A meeting that appears in several of them counts once. The dashboard opens when it's done. Calendars from another Google account can join too: tap **+ Add another Google account** below the list.
+**1. Open the app.**
+- Easiest: **https://syoels.github.io/calendar-analyzer/**. On a phone, *Add to Home Screen* makes it behave like an app.
+- Or run your own copy (needs [Python 3.10+](https://www.python.org/downloads/)):
+  ```bash
+  git clone https://github.com/syoels/calendar-analyzer && cd calendar-analyzer
+  python app.py      # opens http://localhost:5050
+  ```
 
-Want to look around first? Tap **Try it with fictional sample data**. No Google account is needed.
+Want to look around first? Tap **Try it with fictional sample data**. You don't need Google for that.
 
-## The dashboard
+**2. Create a Google Client ID.** This is a free key that lets the app ask Google for read-only access. The app shows these steps too, with the exact values to copy.
+1. [Create a Google Cloud project](https://console.cloud.google.com/projectcreate), with any name.
+2. [Enable the Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) for it.
+3. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview). Choose **External**, then fill in an app name and your email. Under **Audience → Test users**, add every Google account you'll sign in with.
+4. Go to [Clients](https://console.cloud.google.com/auth/clients) → **Create client** → **Web application**, and add:
 
-One dashboard, with filters that apply to every view: period, categories, calendars (when you analysed several), focus, internal meetings, search.
+   | | On the hosted app | On your own copy |
+   |---|---|---|
+   | Authorized JavaScript origin | `https://syoels.github.io` | `http://localhost:5050` |
+   | Authorized redirect URI | `https://syoels.github.io/calendar-analyzer/` | `http://localhost:5050/` |
 
-| View | Shows |
-|---|---|
-| **Overview** | Category mix, most-met organizations, new / growing / gone-quiet relationships |
-| **Timeline** | One row per organization; every meeting as a dot (size = length, colour = category, dashed = prep block) |
-| **Engagement** | First → last meeting per organization, with milestones: first meeting, follow-ups, more people joining, in person |
-| **Categories** | Meetings per week by category, as counts or shares |
-| **Organizations / People** | Sortable lists |
-| **Notes** | A summary of what changed; written by the AI when one is connected |
+5. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`), paste it into step 1 of the app and tap **Save**. No client secret is needed.
 
-Tap any organization for its details: research (with AI), people, and every meeting. The **⋮** menu has **Save snapshot**, which gives you the whole dashboard as one HTML file. It opens offline on any device and can be sent to someone as is. Your analyses live only in this browser, so a snapshot is also your backup. **Download data (.zip)** holds every table and note (`meetings.csv`, `organizations.csv`, `personas.csv`, `notes.md`, …), for spreadsheets or the command line. **Add calendars** adds more calendars, from any of your accounts, to the same analysis and period. Only the new meetings go to the AI; earlier answers are kept.
+**3. Sign in with Google** and allow read-only access. To add a second account (work and personal, say), tap **+ Add another Google account** under the calendar list.
 
-### With and without AI
+**4. Connect an AI (optional).** Pick Gemini (free tier), Anthropic, OpenAI or any OpenAI-compatible service. Tap **Get a key**, copy it, come back and tap **Paste key**; the app picks a model and tests it. You can also skip this step: everything works without AI.
 
-| Without AI (rules only) | Adds when an AI is connected |
-|---|---|
-| Organization from attendee email domains, your aliases, fuzzy title matching | Better names for unclear meetings |
-| People from attendee lists | Each meeting's likely purpose |
-| Categories from your keyword rules; internal and solo detection | Categories for meetings your rules don't cover |
-| Prep-block detection (short solo blocks named after an organization) | Short research profile per organization (fields you choose) |
-| Statistical summary | Written analytical notes |
+**5. Add your settings (optional).** Your name and email, your company's domain, your categories (e.g. *Clients*, *Partners*), and organizations to highlight. *Export* and *Import* move them between devices. All the options are in [docs/CONFIG.md](docs/CONFIG.md).
 
-With AI connected, event titles, times, attendees and short descriptions go **directly from your device to the provider you chose**. Your key is kept only for the browser tab, unless you tick *Remember on this device*.
+**6. Pick calendars and months, then tap Analyze.** The dashboard opens when it's done. Analyses are saved on this device: open them from the start page, or add calendars to one later from its **⋮** menu.
 
-**Gemini's free tier:** Google may use what's sent to improve its products, human reviewers may read it, and Google asks users not to send personal information on the free tier. For private calendars, turn on billing for the key in Google AI Studio, use another provider, or skip AI. The app shows this note next to the Gemini option.
+To set it up for others, add them as test users and send them `https://syoels.github.io/calendar-analyzer/?gcid=<your-client-id>`. The link fills in the Client ID, and each person signs in with their own account. Opening sign-in to everyone needs Google's verification; [docs/GOOGLE-VERIFICATION.md](docs/GOOGLE-VERIFICATION.md) has the checklist.
 
-**No key at all: "Ask my AI app".** In the dashboard, **✨ Ask my AI app** prepares a question with a summary of your meetings and shares it to the AI app you already use, such as Claude, Gemini or ChatGPT, on your own subscription. It shares organization names, categories, meeting counts and dates, but no people's names, email addresses or meeting titles. The answer appears in that app.
+## Privacy
 
-## Sharing a setup
+- **Nothing goes through a server of ours.** The only network calls are to Google, and to the AI provider you chose, if any.
+- **Read-only.** Only the `calendar.readonly` scope is requested; the app refuses any token with write access.
+- **Stays on your device.** Your results, settings and (only if you tick *Remember*) your AI key stay in this browser, and you can delete them in the app. Saved dashboard files make no network requests at all.
+- **With AI,** event titles, times, attendees and short descriptions go straight from your device to your provider. Gemini's free tier may use what it receives to improve Google's products, so for private calendars use a paid key, another provider, or no AI.
 
-Someone who already created a Google Client ID can add others as *test users* in Google Cloud and share a link that fills it in: `https://syoels.github.io/calendar-analyzer/?gcid=<client-id>`. Each person still signs in with their own Google account, and nothing is shared between them. While the Client ID is in testing, every Google account used with it must be a test user, including your own second account.
+Full policy: [privacy](web/privacy.html) · [terms](web/terms.html).
 
-## Command line (optional)
+## For developers
 
-The same engine runs in [Node.js 20+](https://nodejs.org/) for scripts and the Claude skill:
+- **Command line:** the same engine runs in [Node.js 20+](https://nodejs.org/): `node cli.mjs --sample`, `node cli.mjs --events work.json --events home.json`, `node cli.mjs --rebuild <folder>`. AI comes from `AI_PROVIDER`, `AI_API_KEY` and `AI_MODEL` (see `.env.example`).
+- **Your own GitHub Pages copy:** fork the repo, then go to *Settings → Pages → Source → GitHub Actions*. Add the Pages address to your Client ID's origins and redirect URIs.
+- **Tests:** `npm test` runs everything offline in seconds, and CI runs it on Linux, Windows and macOS. Run the tests before and after every change, and add tests in the same change. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and, for AI coding agents, [CLAUDE.md](CLAUDE.md).
 
-```bash
-node cli.mjs --sample                                # fictional demo → analysis_outputs/…/dashboard.html
-node cli.mjs --events raw_events.json                # events exported from the app's files
-node cli.mjs --events work.json --events home.json   # several calendars together
-node cli.mjs --rebuild analysis_outputs/<name>       # after editing meetings.csv by hand
-```
-
-AI for the CLI comes from `AI_PROVIDER`, `AI_API_KEY` and `AI_MODEL` (see `.env.example`). Settings come from `config.json` (see [docs/CONFIG.md](docs/CONFIG.md)).
-
-## Opening it to everyone
-
-If the app uses one built-in Google Client ID, Google limits sign-in to up to 100 test users until it verifies the app. [docs/GOOGLE-VERIFICATION.md](docs/GOOGLE-VERIFICATION.md) is a step-by-step checklist; the [privacy policy](web/privacy.html) and [terms](web/terms.html) it needs are part of the site.
-
-## Hosting your own copy
-
-The `web/` folder is a static site, so any static host works. This repo deploys it to GitHub Pages: after pushing, go to *Settings → Pages → Source* and choose **GitHub Actions**. Add your Pages address to your Google Client ID's authorized origins and redirect URIs.
-
-## Privacy and security
-
-- **Read-only Google access.** Only the `calendar.readonly` scope is requested, and the app refuses any token with write access. The sign-in token lasts about an hour and is kept only for the tab.
-- **Nothing leaves your device** except calls to Google and to the AI provider you chose.
-- **Stored on the device only:** results in the browser's IndexedDB, settings in local storage. You can delete them in the app.
-- **Safe against hostile calendar data:** event text is treated as data, both in AI prompts and in the dashboard.
-
-## Project layout
-
-```
-web/                 the app (static site): index.html, app.js, dashboard.js/.css
-web/engine/          the analysis engine (ES modules; runs in browsers and Node)
-web/samples/         fictional sample calendar + its settings
-app.py               tiny local server for web/
-cli.mjs              command line (Node)
-tests/js/            engine, dashboard and CLI tests (node --test)
-tests/py/            local server + end-to-end browser tests (python -m unittest)
-docs/                CONFIG.md (settings), DEVELOPMENT.md (how to develop and test),
-                     GOOGLE-VERIFICATION.md (opening Google sign-in to everyone)
-```
-
-## Contributing
-
-Run the tests before and after every change, and add or update tests in the same change. `npm test` runs everything, or `node --test` and `python -m unittest` separately. The suite runs offline in seconds, and CI runs it on Linux, Windows and macOS. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); [CLAUDE.md](CLAUDE.md) has the short version for AI coding agents.
-
-## License
-
-MIT. See [LICENSE](LICENSE). d3 is ISC-licensed; see `web/vendor/d3.LICENSE`.
+MIT licensed ([LICENSE](LICENSE)). d3 is ISC-licensed (`web/vendor/d3.LICENSE`).

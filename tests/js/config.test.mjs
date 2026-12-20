@@ -66,3 +66,14 @@ test("category colors and the public view", () => {
   assert.deepEqual(Object.keys(pv).sort(), ["categoryColors", "focus", "highlighted", "labels", "ownerOrganization", "vis"]);
   assert.ok(!JSON.stringify(pv).includes("me@mine.example"), "owner emails never reach dashboards");
 });
+
+test("your categories never get the same colour as Internal, Solo or External", () => {
+  const builtin = ["Internal", "Solo", "External"];
+  const c = loadConfig({ categories: Array.from({ length: 12 }, (_, i) => `Cat ${i}`) });
+  const colors = categoryColors(c, [...builtin, "Extra 1", "Extra 2"]);
+  const reserved = builtin.map(b => colors[b]);
+  for (const [name, color] of Object.entries(colors)) {
+    if (!builtin.includes(name)) assert.ok(!reserved.includes(color), `${name} has ${color}`);
+  }
+  assert.equal(loadConfig({ categories: [{ name: "Own", color: "#3b82f6" }] }).categories[0].color, "#3b82f6", "a colour you choose is kept");
+});

@@ -138,3 +138,9 @@ describe("calendar filter (several calendars analysed together)", () => {
     assert.deepEqual(run(["Work", "Personal"]), ["D"]);   // meetings without a calendar are never hidden by it
   });
 });
+
+test("colours for categories the settings don't know avoid the built-in ones", () => {
+  const { colorFor } = D;
+  for (let i = 0; i < 40; i++) assert.ok(!["#3b82f6", "#64748b", "#475569"].includes(colorFor({}, `Cat ${i}`)));
+  assert.equal(colorFor({ categoryColors: { X: "#3b82f6" } }, "X"), "#3b82f6");
+});

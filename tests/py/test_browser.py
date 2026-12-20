@@ -553,6 +553,18 @@ class BrowserApp(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_status_pills_are_the_same_size(self):
+        # the "not set up" warning colour must not bring the warning box's padding and margin with it
+        ctx, page = self.context(**PHONE)
+        try:
+            page.goto(self.base)
+            page.wait_for_selector("#chipGoogle.warn")
+            g, a = page.locator("#chipGoogle").bounding_box(), page.locator("#chipAI").bounding_box()
+            self.assertEqual((g["y"], g["height"]), (a["y"], a["height"]))
+            self.assertLess(g["height"], 30)
+        finally:
+            ctx.close()
+
     def test_desktop_filters_change_every_view(self):
         ctx, page = self.context(**DESKTOP)
         try:
@@ -567,6 +579,10 @@ class BrowserApp(unittest.TestCase):
             rows = page.locator(".cd-table tbody tr")
             self.assertEqual(rows.count(), 1)
             self.assertIn("Northwind", rows.first.text_content())
+            # the app's own styles don't leak into the dashboard: number cells stay ordinary table cells
+            for cell in (".cd-table tbody td.num", ".cd-table thead th.num"):
+                style = page.locator(cell).first.evaluate("e => { const s = getComputedStyle(e); return [s.display, s.borderRadius]; }")
+                self.assertEqual(style, ["table-cell", "0px"], cell)
             page.fill('.cd input[type=search]', "")
             page.click('.cd-chip:has-text("Clients")')                   # hide a category
             page.wait_for_timeout(150)

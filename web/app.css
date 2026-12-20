@@ -14,7 +14,7 @@ body { color: #e2e8f0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe 
 .step { background: #111827; border: 1px solid #1e293b; border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
 .step > summary { list-style: none; cursor: pointer; padding: 15px 14px; display: flex; align-items: center; gap: 12px; min-height: 56px; }
 .step > summary::-webkit-details-marker { display: none; }
-.num { width: 28px; height: 28px; border-radius: 50%; background: #334155; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.step .num { width: 28px; height: 28px; border-radius: 50%; background: #334155; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
 .step.done .num { background: #22c55e; color: #052e16; }
 .title { font-weight: 650; }
 .state { margin-left: auto; font-size: 12.5px; color: #94a3b8; text-align: right; }
@@ -73,7 +73,7 @@ details.sub summary { cursor: pointer; color: #60a5fa; margin: 12px 0 4px; }
 
 .keysteps { padding-left: 20px; } .keysteps li { margin: 10px 0; }
 .keysteps button { min-height: 40px; padding: 8px 14px; }
-.warn { background: #1c1405; border: 1px solid #854d0e; color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 10px 0; }
+.warn:not(.chip) { background: #1c1405; border: 1px solid #854d0e; color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 10px 0; }
 
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
 .modal-card { background: #111827; border: 1px solid #334155; border-radius: 16px 16px 0 0; width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;

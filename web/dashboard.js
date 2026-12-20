@@ -225,7 +225,8 @@
     return out.join("\n");
   }
 
-  const PALETTE = ["#3b82f6", "#22c55e", "#a855f7", "#f97316", "#ec4899", "#14b8a6", "#eab308", "#ef4444", "#8b5cf6", "#06b6d4"];
+  // no #3b82f6: that blue belongs to the built-in "External" category
+  const PALETTE = ["#22c55e", "#a855f7", "#f97316", "#ec4899", "#14b8a6", "#eab308", "#ef4444", "#8b5cf6", "#06b6d4"];
   function colorFor(config, cat) {
     const cc = (config && config.categoryColors) || {};
     if (cc[cat]) return cc[cat];

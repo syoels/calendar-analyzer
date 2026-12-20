@@ -47,6 +47,9 @@ export const BUILTIN_CATEGORY_COLORS = { Internal: "#64748b", Solo: "#475569", E
 export const PALETTE = ["#3b82f6", "#22c55e", "#a855f7", "#f97316", "#ec4899",
   "#14b8a6", "#eab308", "#ef4444", "#8b5cf6", "#06b6d4"];
 
+// colours for your own categories: the palette without the built-in categories' colours
+const USER_PALETTE = PALETTE.filter(c => !Object.values(BUILTIN_CATEGORY_COLORS).includes(c));
+
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 const clone = v => JSON.parse(JSON.stringify(v));
 
@@ -90,7 +93,7 @@ export function normalize(cfg) {
       keywords: lowerList(c.keywords),
       domains: lowerList(c.domains, /^@/),
       organizations: lowerList(c.organizations),
-      color: c.color || PALETTE[i % PALETTE.length],
+      color: c.color || USER_PALETTE[i % USER_PALETTE.length],
     };
   }).filter(c => c.name);
 
@@ -105,7 +108,7 @@ export function categoryColors(cfg, extraNames = []) {
   for (const c of cfg.categories) colors[c.name] = c.color;
   let i = cfg.categories.length;
   for (const name of extraNames) {
-    if (name && !(name in colors)) colors[name] = PALETTE[i++ % PALETTE.length];
+    if (name && !(name in colors)) colors[name] = USER_PALETTE[i++ % USER_PALETTE.length];
   }
   return colors;
 }
