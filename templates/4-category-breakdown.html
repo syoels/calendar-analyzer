@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Category Breakdown</title>
+<script>/*@@D3@@*/</script>
+<style>/*@@STYLE@@*/
+.split { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 8px 24px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+.split h2 { font-size: 13px; color: #94a3b8; font-weight: 600; margin: 4px 0 8px; text-transform: uppercase; letter-spacing: .4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Category Breakdown</h1>
+  <div class="sub">How your meetings with other people split across categories, and how that mix has shifted week by week.</div>
+</header>
+<div class="legend" id="legend"></div>
+<div class="split">
+  <div><h2>Share of meetings</h2><div id="donut"></div></div>
+  <div><h2>Mix over time</h2><div id="chart"></div></div>
+</div>
+<div class="cards" id="cards"></div>
+<script>
+/*@@DATA@@*/
+/*@@COMMON@@*/
+
+loadCSV().then(text => {
+  const ms = parseMeetings(text).filter(isRealMeeting);
+  if (!ms.length) { document.getElementById('chart').innerHTML = '<div class="empty">No meetings.</div>'; return; }
+  const counts = [...d3.rollup(ms, v => v.length, m => m.category)].sort((a, b) => b[1] - a[1]);
+  const cats = counts.map(d => d[0]);
+  legend(document.getElementById('legend'), cats);
+
+  // Donut
+  const S = 320, R = S / 2;
+  const svg = d3.select('#donut').append('svg').attr('width', S).attr('height', S)
+    .append('g').attr('transform', `translate(${R},${R})`);
+  const arc = d3.arc().innerRadius(R * 0.58).outerRadius(R - 6);
+  svg.selectAll('path').data(d3.pie().value(d => d[1]).sort(null)(counts)).join('path')
+    .attr('d', arc).attr('fill', d => catColor(d.data[0])).attr('stroke', '#0b1120').attr('stroke-width', 2)
+    .on('mousemove', (e, d) => showTip(e, `<b>${esc(d.data[0])}</b><br>${d.data[1]} meetings (${Math.round(100 * d.data[1] / ms.length)}%)`))
+    .on('mouseleave', hideTip);
+  svg.append('text').attr('text-anchor', 'middle').attr('dy', '-0.1em').attr('font-size', 28).attr('font-weight', 700).text(ms.length);
+  svg.append('text').attr('text-anchor', 'middle').attr('dy', '1.4em').attr('fill', '#94a3b8').text('meetings');
+
+  // 100% stacked area
+  function renderArea() {
+    const el = document.getElementById('chart'); el.innerHTML = '';
+    const weeks = d3.timeWeek.range(d3.timeWeek.floor(ms[0].date), d3.timeWeek.offset(d3.timeWeek.floor(ms[ms.length - 1].date), 1));
+    const c = d3.rollup(ms, v => v.length, m => +d3.timeWeek.floor(m.date), m => m.category);
+    const data = weeks.map(w => { const o = { week: w }; cats.forEach(k => o[k] = c.get(+w)?.get(k) || 0); return o; });
+    const series = d3.stack().keys(cats).offset(d3.stackOffsetExpand)(data);
+    const W = Math.max(420, el.clientWidth), H = 300, m = { t: 10, r: 10, b: 30, l: 40 };
+    const x = d3.scaleTime().domain(d3.extent(weeks)).range([0, W - m.l - m.r]);
+    const y = d3.scaleLinear().range([H, 0]);
+    const g = d3.select(el).append('svg').attr('width', W).attr('height', H + m.t + m.b).append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${H})`).call(d3.axisBottom(x).ticks(W / 110).tickFormat(d3.timeFormat('%b %d')));
+    g.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5, '%'));
+    g.selectAll('path.s').data(series).join('path').attr('class', 's').attr('fill', d => catColor(d.key)).attr('fill-opacity', .88)
+      .attr('d', d3.area().x(d => x(d.data.week)).y0(d => isNaN(d[0]) ? H : y(d[0])).y1(d => isNaN(d[1]) ? H : y(d[1])).curve(d3.curveMonotoneX))
+      .on('mousemove', (e, d) => showTip(e, esc(d.key))).on('mouseleave', hideTip);
+  }
+  renderArea(); window.addEventListener('resize', renderArea);
+
+  // Key facts
+  const ext = ms.filter(isOrgMeeting);
+  const byOrg = [...d3.rollup(ext, v => v.length, m => m.organization)].sort((a, b) => b[1] - a[1]);
+  const firstSeen = d3.rollup(ext, v => d3.min(v, m => m.date), m => m.organization);
+  const cutoff = d3.timeDay.offset(new Date(), -30);
+  const newOrgs = [...firstSeen].filter(([, d]) => d >= cutoff).map(([o]) => o);
+  const weekCounts = [...d3.rollup(ext, v => v.length, m => +d3.timeWeek.floor(m.date))].sort((a, b) => b[1] - a[1]);
+  const people = new Set(ext.flatMap(m => m.people));
+  const cards = [
+    ['Meetings', ms.length, `${ext.length} external · ${ms.length - ext.length} internal/other`],
+    ['Top category', counts[0][0], `${Math.round(100 * counts[0][1] / ms.length)}% of meetings`],
+    [`Most-met ${ORG_LABEL.toLowerCase()}`, byOrg[0]?.[0] ?? '—', byOrg[0] ? `${byOrg[0][1]} meetings` : ''],
+    [`${ORG_LABEL}s met`, byOrg.length, `${people.size} people`],
+    [`New in last 30 days`, newOrgs.length, newOrgs.slice(0, 3).join(', ')],
+    ['Busiest week', weekCounts[0] ? fmtDate(new Date(weekCounts[0][0])) : '—', weekCounts[0] ? `${weekCounts[0][1]} external meetings` : ''],
+  ];
+  document.getElementById('cards').innerHTML = cards.map(([k, v, d]) =>
+    `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
+});
+</script>
+</body>
+</html>

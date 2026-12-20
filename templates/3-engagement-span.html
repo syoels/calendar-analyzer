@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engagement Span</title>
+<script>/*@@D3@@*/</script>
+<style>/*@@STYLE@@*/</style>
+</head>
+<body>
+<header>
+  <h1>Engagement Span</h1>
+  <div class="sub">A bar from first to last meeting for each <span class="orgLabel"></span> met at least twice, coloured by its main category. Gold outline = highlighted. Click a bar for details.</div>
+</header>
+<div class="controls">
+  <label>Sort by <select id="sort">
+    <option value="first">first meeting</option><option value="last">most recent</option><option value="count">number of meetings</option>
+  </select></label>
+  <label id="focusWrap" style="display:none"><input type="checkbox" id="focusOnly"> <span id="focusLabel"></span> only</label>
+</div>
+<div class="legend" id="legend"></div>
+<div class="legend" id="symbols"></div>
+<div id="chart"></div>
+<script>
+/*@@DATA@@*/
+/*@@COMMON@@*/
+
+loadCSV().then(text => {
+  const all = parseMeetings(text);
+  const orgMeetings = all.filter(m => isOrgMeeting(m) && !m.prep);
+  document.querySelectorAll('.orgLabel').forEach(e => e.textContent = ORG_LABEL.toLowerCase());
+  const sortSel = document.getElementById('sort'), focusOnly = document.getElementById('focusOnly');
+  if (hasFocus()) {
+    document.getElementById('focusWrap').style.display = '';
+    document.getElementById('focusLabel').textContent = (CONFIG.labels && CONFIG.labels.focus) || 'Focus';
+  }
+  document.getElementById('symbols').innerHTML =
+    '<span><i style="width:7px;height:7px;border-radius:50%;background:#e2e8f0"></i>first meeting</span>' +
+    '<span><i style="width:10px;height:10px;border-radius:50%;background:#e2e8f0"></i>follow-up</span>' +
+    '<span><i style="width:15px;height:15px;border-radius:50%;background:#e2e8f0"></i>more people joined</span>' +
+    '<span style="color:#fbbf24">★</span><span style="margin-left:-8px">in person</span>';
+
+  // milestone type per meeting
+  function milestones(ms) {
+    let maxPeople = 0;
+    return ms.map((m, i) => {
+      let type = i === 0 ? 'first' : 'follow';
+      if (i > 0 && m.people.length > maxPeople) type = 'grow';
+      if (m.meeting_mode === 'in-person') type = 'person';
+      maxPeople = Math.max(maxPeople, m.people.length);
+      return { ...m, type };
+    });
+  }
+
+  function render() {
+    let rows = [];
+    for (const [org, ms] of d3.group(orgMeetings, m => m.organization)) {
+      if (ms.length < 2) continue;
+      const cat = dominant(ms.map(m => m.category));
+      if (focusOnly.checked && !inFocus(org, cat)) continue;
+      rows.push({ org, ms: milestones(ms), cat, first: ms[0].date, last: ms[ms.length - 1].date, hl: ms.some(m => m.highlighted) });
+    }
+    const s = sortSel.value;
+    rows.sort((a, b) => s === 'first' ? a.first - b.first : s === 'last' ? b.last - a.last : b.ms.length - a.ms.length);
+    legend(document.getElementById('legend'), [...new Set(rows.map(r => r.cat))]);
+
+    const el = document.getElementById('chart'); el.innerHTML = '';
+    if (!rows.length) { el.innerHTML = '<div class="empty">No organization has two or more meetings yet.</div>'; return; }
+    const W = chartWidth(), rowH = 24, m = { t: 24, r: 24, b: 30, l: 200 }, H = rows.length * rowH;
+    const now = new Date();
+    const x = d3.scaleTime().domain([d3.timeWeek.offset(d3.min(rows, r => r.first), -1), d3.timeWeek.offset(d3.max([...rows.map(r => r.last), now]), 1)]).range([0, W - m.l - m.r]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H + m.t + m.b);
+    const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('g').attr('class', 'grid').call(d3.axisBottom(x).tickSize(H).tickFormat(''));
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${H})`).call(d3.axisBottom(x).ticks(W / 110).tickFormat(d3.timeFormat('%b %d')));
+    drawToday(g, x, H);
+
+    const row = g.selectAll('.row').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`)
+      .style('cursor', 'pointer').on('click', (e, d) => showOrgPanel(d.org, all));
+    row.append('text').attr('class', 'row-label').attr('x', -10).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .attr('fill', d => d.hl ? '#fbbf24' : null).text(d => d.org.length > 26 ? d.org.slice(0, 25) + '…' : d.org);
+    row.append('rect').attr('x', d => x(d.first)).attr('y', 5).attr('height', rowH - 10).attr('rx', 4)
+      .attr('width', d => Math.max(4, x(d.last) - x(d.first)))
+      .attr('fill', d => catColor(d.cat)).attr('fill-opacity', 0.35)
+      .attr('stroke', d => d.hl ? '#fbbf24' : catColor(d.cat)).attr('stroke-width', d => d.hl ? 2 : 1)
+      .on('mousemove', (e, d) => showTip(e, `<b>${esc(d.org)}</b><br>${d.ms.length} meetings · ${esc(d.cat)}<br>${fmtDate(d.first)} → ${fmtDate(d.last)}`))
+      .on('mouseleave', hideTip);
+    const sizes = { first: 3.5, follow: 5, grow: 7.5 };
+    const marks = row.selectAll('.mk').data(d => d.ms).join('g').attr('class', 'mk')
+      .attr('transform', d => `translate(${x(d.date)},${rowH / 2})`)
+      .on('mousemove', (e, d) => { e.stopPropagation(); showTip(e, meetingTip(d)); }).on('mouseleave', hideTip);
+    marks.filter(d => d.type !== 'person').append('circle').attr('r', d => sizes[d.type]).attr('fill', '#e2e8f0').attr('stroke', '#0b1120');
+    marks.filter(d => d.type === 'person').append('path').attr('d', d3.symbol(d3.symbolStar, 90)).attr('fill', '#fbbf24').attr('stroke', '#0b1120');
+  }
+  sortSel.addEventListener('change', render); focusOnly.addEventListener('change', render);
+  window.addEventListener('resize', render);
+  render();
+});
+</script>
+</body>
+</html>

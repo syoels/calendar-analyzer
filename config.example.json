@@ -1,0 +1,24 @@
+{
+  "owner": { "name": "", "emails": [] },
+  "organization": { "name": "", "domains": [] },
+  "team_members": [],
+  "categories": [
+    { "name": "Category A", "keywords": ["keyword"], "domains": [], "organizations": [] }
+  ],
+  "default_category": "External",
+  "highlighted": [ { "name": "Some Organization", "label": "why it matters" } ],
+  "aliases": { "SO": "Some Organization" },
+  "domain_names": {},
+  "focus": { "categories": [], "organizations": [] },
+  "labels": { "organization": "Organization", "focus": "Focus" },
+  "vis": { "min_meetings": 2, "last_meeting_days": 0 },
+  "research": {
+    "categories": [],
+    "max_orgs": 20,
+    "fields": [
+      { "field": "summary", "description": "One-sentence description of what the organization does" },
+      { "field": "size", "description": "Approximate size, if known" }
+    ]
+  },
+  "analysis": { "context": "" }
+}

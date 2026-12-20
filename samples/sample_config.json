@@ -1,0 +1,57 @@
+{
+  "_comment": "Settings used only for the fictional sample calendar. Every name and domain here is invented.",
+  "owner": {
+    "name": "Alex Owner",
+    "emails": [
+      "alex@yourco.example"
+    ]
+  },
+  "organization": {
+    "name": "YourCo",
+    "domains": [
+      "yourco.example"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Clients",
+      "organizations": [
+        "Northwind",
+        "Quillworks",
+        "Maple And Co"
+      ]
+    },
+    {
+      "name": "Partners",
+      "organizations": [
+        "Bluepeak",
+        "Silverline Labs"
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "organizations": [
+        "Harborlight",
+        "Copperleaf"
+      ]
+    }
+  ],
+  "highlighted": [
+    {
+      "name": "Quillworks",
+      "label": "Key account"
+    }
+  ],
+  "focus": {
+    "categories": [
+      "Clients",
+      "Partners"
+    ]
+  },
+  "labels": {
+    "focus": "Clients & partners"
+  },
+  "personal_email_domains": [
+    "personal-mail.example"
+  ]
+}

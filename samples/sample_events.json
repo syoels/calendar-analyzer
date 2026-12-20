@@ -1,0 +1,3406 @@
+{
+ "calendar_name": "Sample calendar (fictional)",
+ "events": [
+  {
+   "event_id": "evt0084",
+   "title": "Focus time",
+   "start": "2026-07-06T07:00:00+02:00",
+   "end": "2026-07-06T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0001",
+   "title": "Weekly sync",
+   "start": "2026-07-06T10:00:00+02:00",
+   "end": "2026-07-06T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0025",
+   "title": "Northwind / YourCo - Intro call",
+   "start": "2026-07-09T14:00:00+02:00",
+   "end": "2026-07-09T14:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0051",
+   "title": "Quillworks / YourCo - Intro call",
+   "start": "2026-07-11T14:00:00+02:00",
+   "end": "2026-07-11T14:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0002",
+   "title": "Weekly sync",
+   "start": "2026-07-13T10:00:00+02:00",
+   "end": "2026-07-13T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0085",
+   "title": "Focus time",
+   "start": "2026-07-15T07:00:00+02:00",
+   "end": "2026-07-15T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0040",
+   "title": "Bluepeak / YourCo - Intro call",
+   "start": "2026-07-16T14:00:00+02:00",
+   "end": "2026-07-16T15:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "omar@bluepeak.example",
+     "name": "Omar Vale",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0003",
+   "title": "Weekly sync",
+   "start": "2026-07-20T10:00:00+02:00",
+   "end": "2026-07-20T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0086",
+   "title": "Focus time",
+   "start": "2026-07-24T07:00:00+02:00",
+   "end": "2026-07-24T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0026",
+   "title": "Northwind",
+   "start": "2026-07-26T08:00:00+02:00",
+   "end": "2026-07-26T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0071",
+   "title": "Copperleaf / YourCo - Intro call",
+   "start": "2026-07-26T14:00:00+02:00",
+   "end": "2026-07-26T14:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "nico@copperleaf.example",
+     "name": "Nico Grant",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0027",
+   "title": "Northwind / YourCo - Follow-up",
+   "start": "2026-07-26T15:00:00+02:00",
+   "end": "2026-07-26T16:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0052",
+   "title": "Quillworks / YourCo - Follow-up",
+   "start": "2026-07-26T15:00:00+02:00",
+   "end": "2026-07-26T16:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0004",
+   "title": "Weekly sync",
+   "start": "2026-07-27T10:00:00+02:00",
+   "end": "2026-07-27T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0083",
+   "title": "Coffee with Pat",
+   "start": "2026-07-31T18:00:00+02:00",
+   "end": "2026-07-31T19:00:00+02:00",
+   "location": "Cafe",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "pat.lane@personal-mail.example",
+     "name": "Pat Lane",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0041",
+   "title": "Bluepeak / YourCo - Follow-up",
+   "start": "2026-08-01T15:00:00+02:00",
+   "end": "2026-08-01T15:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "omar@bluepeak.example",
+     "name": "Omar Vale",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0087",
+   "title": "Focus time",
+   "start": "2026-08-02T07:00:00+02:00",
+   "end": "2026-08-02T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0053",
+   "title": "Quillworks",
+   "start": "2026-08-02T08:00:00+02:00",
+   "end": "2026-08-02T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0054",
+   "title": "Quillworks / YourCo - Working session",
+   "start": "2026-08-02T16:00:00+02:00",
+   "end": "2026-08-02T17:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0005",
+   "title": "Weekly sync",
+   "start": "2026-08-03T10:00:00+02:00",
+   "end": "2026-08-03T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0102",
+   "title": "Dentist",
+   "start": "2026-08-05T12:00:00+02:00",
+   "end": "2026-08-05T12:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0028",
+   "title": "Northwind",
+   "start": "2026-08-06T08:00:00+02:00",
+   "end": "2026-08-06T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0029",
+   "title": "Northwind / YourCo - Working session",
+   "start": "2026-08-06T16:00:00+02:00",
+   "end": "2026-08-06T17:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0072",
+   "title": "Copperleaf",
+   "start": "2026-08-10T08:00:00+02:00",
+   "end": "2026-08-10T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0006",
+   "title": "Weekly sync",
+   "start": "2026-08-10T10:00:00+02:00",
+   "end": "2026-08-10T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0073",
+   "title": "Copperleaf / YourCo - Follow-up",
+   "start": "2026-08-10T15:00:00+02:00",
+   "end": "2026-08-10T15:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "nico@copperleaf.example",
+     "name": "Nico Grant",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0088",
+   "title": "Focus time",
+   "start": "2026-08-11T07:00:00+02:00",
+   "end": "2026-08-11T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0047",
+   "title": "Harborlight / YourCo - Intro call",
+   "start": "2026-08-15T14:00:00+02:00",
+   "end": "2026-08-15T14:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "tess@harborlight.example",
+     "name": "Tess Moreno",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0055",
+   "title": "Quillworks / YourCo - Review",
+   "start": "2026-08-15T14:00:00+02:00",
+   "end": "2026-08-15T14:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0042",
+   "title": "Bluepeak",
+   "start": "2026-08-16T08:00:00+02:00",
+   "end": "2026-08-16T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0043",
+   "title": "Bluepeak / YourCo - Working session",
+   "start": "2026-08-16T16:00:00+02:00",
+   "end": "2026-08-16T17:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "omar@bluepeak.example",
+     "name": "Omar Vale",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "ines@bluepeak.example",
+     "name": "Ines Cole",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0007",
+   "title": "Weekly sync",
+   "start": "2026-08-17T10:00:00+02:00",
+   "end": "2026-08-17T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0089",
+   "title": "Focus time",
+   "start": "2026-08-20T07:00:00+02:00",
+   "end": "2026-08-20T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0030",
+   "title": "Northwind",
+   "start": "2026-08-22T08:00:00+02:00",
+   "end": "2026-08-22T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0031",
+   "title": "Northwind / YourCo - Review",
+   "start": "2026-08-22T14:00:00+02:00",
+   "end": "2026-08-22T14:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0008",
+   "title": "Weekly sync",
+   "start": "2026-08-24T10:00:00+02:00",
+   "end": "2026-08-24T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0048",
+   "title": "Harborlight",
+   "start": "2026-08-25T08:00:00+02:00",
+   "end": "2026-08-25T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0044",
+   "title": "Bluepeak / YourCo - Review",
+   "start": "2026-08-25T14:00:00+02:00",
+   "end": "2026-08-25T14:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "omar@bluepeak.example",
+     "name": "Omar Vale",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "ines@bluepeak.example",
+     "name": "Ines Cole",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0049",
+   "title": "Harborlight / YourCo - Follow-up",
+   "start": "2026-08-25T15:00:00+02:00",
+   "end": "2026-08-25T15:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "tess@harborlight.example",
+     "name": "Tess Moreno",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0056",
+   "title": "Quillworks",
+   "start": "2026-08-28T08:00:00+02:00",
+   "end": "2026-08-28T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0057",
+   "title": "Quillworks / YourCo - Planning",
+   "start": "2026-08-28T15:00:00+02:00",
+   "end": "2026-08-28T16:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0090",
+   "title": "Focus time",
+   "start": "2026-08-29T07:00:00+02:00",
+   "end": "2026-08-29T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0009",
+   "title": "Weekly sync",
+   "start": "2026-08-31T10:00:00+02:00",
+   "end": "2026-08-31T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0045",
+   "title": "Bluepeak / YourCo - Planning",
+   "start": "2026-09-02T15:00:00+02:00",
+   "end": "2026-09-02T16:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "omar@bluepeak.example",
+     "name": "Omar Vale",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "ines@bluepeak.example",
+     "name": "Ines Cole",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0032",
+   "title": "Northwind / YourCo - Planning",
+   "start": "2026-09-03T15:00:00+02:00",
+   "end": "2026-09-03T15:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "mira@northwind.example",
+     "name": "Mira Stone",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 5,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0074",
+   "title": "Silverline Labs / YourCo - Intro call",
+   "start": "2026-09-04T14:00:00+02:00",
+   "end": "2026-09-04T14:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ada@silverline-labs.example",
+     "name": "Ada Quinn",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0050",
+   "title": "Harborlight / YourCo - Working session",
+   "start": "2026-09-04T16:00:00+02:00",
+   "end": "2026-09-04T16:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "tess@harborlight.example",
+     "name": "Tess Moreno",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0091",
+   "title": "Focus time",
+   "start": "2026-09-07T07:00:00+02:00",
+   "end": "2026-09-07T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0010",
+   "title": "Weekly sync",
+   "start": "2026-09-07T10:00:00+02:00",
+   "end": "2026-09-07T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0058",
+   "title": "Quillworks",
+   "start": "2026-09-10T08:00:00+02:00",
+   "end": "2026-09-10T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0059",
+   "title": "Quillworks / YourCo - Catch up",
+   "start": "2026-09-10T16:00:00+02:00",
+   "end": "2026-09-10T17:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0060",
+   "title": "Quillworks",
+   "start": "2026-09-13T08:00:00+02:00",
+   "end": "2026-09-13T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0061",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-09-13T14:00:00+02:00",
+   "end": "2026-09-13T15:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0046",
+   "title": "Bluepeak / YourCo - Catch up",
+   "start": "2026-09-13T16:00:00+02:00",
+   "end": "2026-09-13T16:45:00+02:00",
+   "location": "Their office",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "omar@bluepeak.example",
+     "name": "Omar Vale",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "ines@bluepeak.example",
+     "name": "Ines Cole",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0011",
+   "title": "Weekly sync",
+   "start": "2026-09-14T10:00:00+02:00",
+   "end": "2026-09-14T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0092",
+   "title": "Focus time",
+   "start": "2026-09-16T07:00:00+02:00",
+   "end": "2026-09-16T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0033",
+   "title": "Northwind / YourCo - Catch up",
+   "start": "2026-09-16T16:00:00+02:00",
+   "end": "2026-09-16T16:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "mira@northwind.example",
+     "name": "Mira Stone",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 5,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0062",
+   "title": "Quillworks",
+   "start": "2026-09-17T08:00:00+02:00",
+   "end": "2026-09-17T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0063",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-09-17T15:00:00+02:00",
+   "end": "2026-09-17T15:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0075",
+   "title": "Silverline Labs / YourCo - Follow-up",
+   "start": "2026-09-20T15:00:00+02:00",
+   "end": "2026-09-20T15:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ada@silverline-labs.example",
+     "name": "Ada Quinn",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0064",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-09-20T16:00:00+02:00",
+   "end": "2026-09-20T16:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0012",
+   "title": "Weekly sync",
+   "start": "2026-09-21T10:00:00+02:00",
+   "end": "2026-09-21T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0065",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-09-23T14:00:00+02:00",
+   "end": "2026-09-23T15:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0093",
+   "title": "Focus time",
+   "start": "2026-09-25T07:00:00+02:00",
+   "end": "2026-09-25T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0034",
+   "title": "Northwind / YourCo - Demo",
+   "start": "2026-09-27T14:00:00+02:00",
+   "end": "2026-09-27T15:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "mira@northwind.example",
+     "name": "Mira Stone",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 5,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0013",
+   "title": "Weekly sync",
+   "start": "2026-09-28T10:00:00+02:00",
+   "end": "2026-09-28T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0035",
+   "title": "Northwind / YourCo - Demo",
+   "start": "2026-09-30T15:00:00+02:00",
+   "end": "2026-09-30T15:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "mira@northwind.example",
+     "name": "Mira Stone",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 5,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0036",
+   "title": "Northwind",
+   "start": "2026-10-03T08:00:00+02:00",
+   "end": "2026-10-03T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0066",
+   "title": "Quillworks",
+   "start": "2026-10-03T08:00:00+02:00",
+   "end": "2026-10-03T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0067",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-10-03T15:00:00+02:00",
+   "end": "2026-10-03T16:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0037",
+   "title": "Northwind / YourCo - Demo",
+   "start": "2026-10-03T16:00:00+02:00",
+   "end": "2026-10-03T16:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "mira@northwind.example",
+     "name": "Mira Stone",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 5,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0094",
+   "title": "Focus time",
+   "start": "2026-10-04T07:00:00+02:00",
+   "end": "2026-10-04T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0014",
+   "title": "Weekly sync",
+   "start": "2026-10-05T10:00:00+02:00",
+   "end": "2026-10-05T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0076",
+   "title": "Silverline Labs / YourCo - Working session",
+   "start": "2026-10-06T16:00:00+02:00",
+   "end": "2026-10-06T16:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ada@silverline-labs.example",
+     "name": "Ada Quinn",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "bo@silverline-labs.example",
+     "name": "Bo Hart",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0068",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-10-09T16:00:00+02:00",
+   "end": "2026-10-09T16:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0015",
+   "title": "Weekly sync",
+   "start": "2026-10-12T10:00:00+02:00",
+   "end": "2026-10-12T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0069",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-10-12T14:00:00+02:00",
+   "end": "2026-10-12T14:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0095",
+   "title": "Focus time",
+   "start": "2026-10-13T07:00:00+02:00",
+   "end": "2026-10-13T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0080",
+   "title": "Maple And Co / YourCo - Intro call",
+   "start": "2026-10-14T14:00:00+02:00",
+   "end": "2026-10-14T14:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "cal@maple-and-co.example",
+     "name": "Cal Reed",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0038",
+   "title": "Northwind",
+   "start": "2026-10-16T08:00:00+02:00",
+   "end": "2026-10-16T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0039",
+   "title": "Northwind / YourCo - Demo",
+   "start": "2026-10-16T14:00:00+02:00",
+   "end": "2026-10-16T14:30:00+02:00",
+   "location": "Their office",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "dana@northwind.example",
+     "name": "Dana Fox",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "lee@northwind.example",
+     "name": "Lee Park",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "mira@northwind.example",
+     "name": "Mira Stone",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 5,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0070",
+   "title": "Quillworks / YourCo - Demo",
+   "start": "2026-10-17T15:00:00+02:00",
+   "end": "2026-10-17T15:45:00+02:00",
+   "location": "Their office",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ravi@quillworks.example",
+     "name": "Ravi Shah",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "june@quillworks.example",
+     "name": "June Bell",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0016",
+   "title": "Weekly sync",
+   "start": "2026-10-19T10:00:00+02:00",
+   "end": "2026-10-19T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0077",
+   "title": "Silverline Labs / YourCo - Review",
+   "start": "2026-10-20T14:00:00+02:00",
+   "end": "2026-10-20T15:00:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ada@silverline-labs.example",
+     "name": "Ada Quinn",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "bo@silverline-labs.example",
+     "name": "Bo Hart",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0096",
+   "title": "Focus time",
+   "start": "2026-10-22T07:00:00+02:00",
+   "end": "2026-10-22T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0017",
+   "title": "Weekly sync",
+   "start": "2026-10-26T10:00:00+02:00",
+   "end": "2026-10-26T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0081",
+   "title": "Maple",
+   "start": "2026-10-29T08:00:00+02:00",
+   "end": "2026-10-29T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0082",
+   "title": "Maple And Co / YourCo - Follow-up",
+   "start": "2026-10-29T15:00:00+02:00",
+   "end": "2026-10-29T15:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "cal@maple-and-co.example",
+     "name": "Cal Reed",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 2,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0078",
+   "title": "Silverline",
+   "start": "2026-10-30T08:00:00+02:00",
+   "end": "2026-10-30T08:15:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0079",
+   "title": "Silverline Labs / YourCo - Planning",
+   "start": "2026-10-30T15:00:00+02:00",
+   "end": "2026-10-30T15:45:00+02:00",
+   "location": "Their office",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "ada@silverline-labs.example",
+     "name": "Ada Quinn",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "bo@silverline-labs.example",
+     "name": "Bo Hart",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 4,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0097",
+   "title": "Focus time",
+   "start": "2026-10-31T07:00:00+02:00",
+   "end": "2026-10-31T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0018",
+   "title": "Weekly sync",
+   "start": "2026-11-02T10:00:00+02:00",
+   "end": "2026-11-02T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0098",
+   "title": "Focus time",
+   "start": "2026-11-09T07:00:00+02:00",
+   "end": "2026-11-09T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0019",
+   "title": "Weekly sync",
+   "start": "2026-11-09T10:00:00+02:00",
+   "end": "2026-11-09T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0020",
+   "title": "Weekly sync",
+   "start": "2026-11-16T10:00:00+02:00",
+   "end": "2026-11-16T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0099",
+   "title": "Focus time",
+   "start": "2026-11-18T07:00:00+02:00",
+   "end": "2026-11-18T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0021",
+   "title": "Weekly sync",
+   "start": "2026-11-23T10:00:00+02:00",
+   "end": "2026-11-23T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0100",
+   "title": "Focus time",
+   "start": "2026-11-27T07:00:00+02:00",
+   "end": "2026-11-27T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0022",
+   "title": "Weekly sync",
+   "start": "2026-11-30T10:00:00+02:00",
+   "end": "2026-11-30T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0101",
+   "title": "Focus time",
+   "start": "2026-12-06T07:00:00+02:00",
+   "end": "2026-12-06T07:30:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [],
+   "attendee_count": 0,
+   "status": "confirmed",
+   "hangout_link": "",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0023",
+   "title": "Weekly sync",
+   "start": "2026-12-07T10:00:00+02:00",
+   "end": "2026-12-07T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  },
+  {
+   "event_id": "evt0024",
+   "title": "Weekly sync",
+   "start": "2026-12-14T10:00:00+02:00",
+   "end": "2026-12-14T10:45:00+02:00",
+   "location": "",
+   "description": "",
+   "creator_email": "alex@yourco.example",
+   "creator_name": "Alex Owner",
+   "organizer_email": "alex@yourco.example",
+   "organizer_name": "Alex Owner",
+   "attendees": [
+    {
+     "email": "alex@yourco.example",
+     "name": "Alex Owner",
+     "self": true,
+     "response": "accepted",
+     "organizer": false
+    },
+    {
+     "email": "sam@yourco.example",
+     "name": "Sam Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    },
+    {
+     "email": "riley@yourco.example",
+     "name": "Riley Teammate",
+     "response": "accepted",
+     "organizer": false,
+     "self": false
+    }
+   ],
+   "attendee_count": 3,
+   "status": "confirmed",
+   "hangout_link": "https://meet.google.com/abc-defg-hij",
+   "html_link": "",
+   "recurring_event_id": ""
+  }
+ ]
+}
