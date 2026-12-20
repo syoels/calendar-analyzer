@@ -1,0 +1,15 @@
+{
+  "name": "calendar-analyzer",
+  "private": true,
+  "description": "See who you meet, how often, and how each relationship develops. Runs in the browser, on any device.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "python app.py",
+    "analyze": "node cli.mjs",
+    "test": "npm run test:js && npm run test:py",
+    "test:js": "node --test",
+    "test:py": "python -m unittest"
+  }
+}

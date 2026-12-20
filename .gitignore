@@ -1,31 +1,26 @@
-# ─── Credentials & personal settings (never commit) ──────────────
-client_secret*.json
-gcal_token.json
+# ─── Personal settings & credentials (never commit) ─────────────
 .env
 config.json
 config.yaml
 config.yml
+client_secret*.json
+gcal_token.json
 
 # ─── Generated output ────────────────────────────────────────────
 analysis_outputs/
-vis/
-meetings.csv
-personas.csv
-organizations.csv
-org_research.csv
-notes.md
-raw_events.json
-gcal_events.*
+screenshot_events.json
+processed_screenshots.txt
 
-# ─── OS / editor / Python ────────────────────────────────────────
-.DS_Store
-Thumbs.db
+# ─── Tooling / OS / editors ──────────────────────────────────────
+node_modules/
+package-lock.json
 __pycache__/
 *.pyc
+.DS_Store
+Thumbs.db
 *.swp
 *~
 .vscode/
 .idea/
 venv/
 .venv/
-env/

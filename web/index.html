@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1120">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calendar">
+<title>Calendar Analyzer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="dashboard.css">
+<script src="vendor/d3.v7.min.js" defer></script>
+<script src="dashboard.js" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<noscript><p style="padding:20px">Calendar Analyzer needs JavaScript.</p></noscript>
+
+<!-- ─── Home: setup + run ──────────────────────────────────────── -->
+<main id="home" class="app" hidden>
+  <header class="top">
+    <h1>Calendar Analyzer</h1>
+    <p class="subtitle">See who you meet, how often, and how each relationship develops. Everything runs on this device: your calendar, keys and results never touch a server of ours.</p>
+    <div class="chips"><span class="chip" id="chipGoogle">Google</span><span class="chip" id="chipAI">AI</span></div>
+  </header>
+
+  <!-- 1. Google -->
+  <details class="step" id="stepGoogle">
+    <summary><span class="num">1</span><span class="title">Connect Google Calendar</span><span class="state" id="stGoogle"></span></summary>
+    <div class="body">
+      <div id="gSetup">
+        <p class="muted">Google needs a free access key (an OAuth <b>Client ID</b>) that you create once in Google Cloud, about 5 minutes. Calendar access is <b>read-only</b>. If someone set this up for you, they can send you a link that fills it in.</p>
+        <ol>
+          <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Create a Google Cloud project</a> (any name).</li>
+          <li><a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">Enable the Google Calendar API</a> for it.</li>
+          <li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a>, choose <b>External</b>, fill in an app name and your email, and under <b>Audience → Test users</b> add your Google address.</li>
+          <li>Go to <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a> → <b>Create client</b> → type <b>Web application</b>, and add exactly these two values:
+            <div class="copyrow"><span class="lbl">Authorized JavaScript origin</span><code id="gOrigin"></code><button class="mini" data-copy="gOrigin">Copy</button></div>
+            <div class="copyrow"><span class="lbl">Authorized redirect URI</span><code id="gRedirect"></code><button class="mini" data-copy="gRedirect">Copy</button></div>
+          </li>
+          <li>Create, then copy the <b>Client ID</b> (ends in <code>.apps.googleusercontent.com</code>) into the box below. No client secret is needed.</li>
+        </ol>
+        <div class="row">
+          <div class="field"><label for="gClientId">Client ID</label><input id="gClientId" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com"></div>
+          <button id="btnSaveClient">Save</button>
+        </div>
+      </div>
+      <div id="gSignIn" hidden>
+        <p class="muted">Sign in and approve <b>read-only</b> calendar access. Google may warn that the app isn't verified. That's expected for your own private key: choose <i>Continue</i>.</p>
+        <div class="row"><button id="btnSignIn">Sign in with Google</button><button class="link" id="btnChangeClient">Use a different Client ID</button></div>
+      </div>
+      <div id="gDone" hidden>
+        <p class="muted">Signed in with read-only access <span id="gExpiry"></span>. <button class="link" id="btnSignOut">Sign out</button></p>
+      </div>
+      <div class="msg" id="gMsg" role="status"></div>
+      <p class="hint">No Google account handy? <button class="link" data-sample>Try it with fictional sample data</button>.</p>
+    </div>
+  </details>
+
+  <!-- 2. AI -->
+  <details class="step" id="stepAI">
+    <summary><span class="num">2</span><span class="title">Connect an AI <span class="muted">(optional)</span></span><span class="state" id="stAI"></span></summary>
+    <div class="body">
+      <p class="muted">Without AI you still get organizations (from email domains), people, categories from your rules, prep-block detection, the dashboard and a summary. With AI you also get meeting purposes, smarter names and categories, research on organizations and written notes. Requests go <b>straight from this device</b> to the provider you choose.</p>
+      <div id="aiForm">
+        <div class="row">
+          <div class="field narrow"><label for="aiProvider">Provider</label>
+            <select id="aiProvider">
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai-compatible">OpenAI-compatible</option>
+            </select></div>
+          <div class="field"><label for="aiKey">API key</label><input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="Paste your key"></div>
+        </div>
+        <div class="row" id="aiBaseRow" hidden>
+          <div class="field"><label for="aiBase">Base URL</label><input id="aiBase" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/v1"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="aiModel">Model</label><input id="aiModel" list="aiModels" autocomplete="off" spellcheck="false" placeholder="Tap “Load models”, or type one"><datalist id="aiModels"></datalist></div>
+          <button class="secondary" id="btnModels">Load models</button>
+        </div>
+        <select id="aiModelPick" hidden aria-label="Available models"></select>
+        <label class="check"><input type="checkbox" id="aiRemember"> Remember on this device</label>
+        <div class="row"><button id="btnConnect">Connect &amp; test</button></div>
+        <p class="hint" id="aiHint"></p>
+      </div>
+      <div id="aiDone" hidden>
+        <p class="muted">Connected: <b id="aiDesc"></b> <span id="aiWhere"></span>. <button class="link" id="btnDisconnect">Disconnect</button></p>
+      </div>
+      <div class="msg" id="aiMsg" role="status"></div>
+    </div>
+  </details>
+
+  <!-- 3. Settings -->
+  <details class="step" id="stepSettings">
+    <summary><span class="num">3</span><span class="title">Your settings <span class="muted">(optional)</span></span><span class="state" id="stSettings"></span></summary>
+    <div class="body">
+      <p class="muted">Tell the analysis who “you” are and how to group meetings. Settings are saved on this device. To move them between devices, use Export and Import.</p>
+      <div class="row">
+        <div class="field"><label for="sOwnerName">Your name</label><input id="sOwnerName"></div>
+        <div class="field"><label for="sOrgName">Your organization</label><input id="sOrgName"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="sOwnerEmails">Your email addresses</label><textarea id="sOwnerEmails" placeholder="one per line"></textarea></div>
+        <div class="field"><label for="sOrgDomains">Your organization's email domains</label><textarea id="sOrgDomains" placeholder="yourco.example"></textarea></div>
+      </div>
+      <div class="field"><label for="sTeam">Colleagues (names or emails, treated as internal)</label><textarea id="sTeam"></textarea></div>
+      <div class="field"><label for="sCategories">Categories: one per line, <code>Name: keyword, keyword</code></label>
+        <textarea id="sCategories" placeholder="Customers: onboarding, renewal&#10;Partners: partnership&#10;Hiring: interview, candidate"></textarea>
+        <span class="hint">Keywords are matched in titles and organization names. With AI connected and no categories set, the AI proposes its own.</span></div>
+      <div class="row">
+        <div class="field"><label for="sDefaultCat">Default category</label><input id="sDefaultCat"></div>
+        <div class="field"><label for="sOrgLabel">Call organizations…</label><input id="sOrgLabel" placeholder="Organization"></div>
+      </div>
+      <details class="sub"><summary>More: highlights, aliases, focus, research, AI context</summary>
+        <div class="field"><label for="sHighlighted">Highlighted organizations: <code>Name | label</code></label><textarea id="sHighlighted" placeholder="Northwind | key account"></textarea></div>
+        <div class="row">
+          <div class="field"><label for="sAliases">Aliases: <code>short = Full Name</code></label><textarea id="sAliases" placeholder="NW = Northwind"></textarea></div>
+          <div class="field"><label for="sDomainNames">Domain names: <code>domain = Name</code></label><textarea id="sDomainNames" placeholder="nw-mail.example = Northwind"></textarea></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="sFocusLabel">Focus label</label><input id="sFocusLabel" placeholder="Focus"></div>
+          <div class="field"><label for="sMinMeetings">Min meetings per timeline row</label><input id="sMinMeetings" type="number" min="1" inputmode="numeric"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="sFocusCats">Focus categories</label><textarea id="sFocusCats"></textarea></div>
+          <div class="field"><label for="sFocusOrgs">Focus organizations</label><textarea id="sFocusOrgs"></textarea></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="sResearchCats">AI research: categories (blank = most-met)</label><textarea id="sResearchCats"></textarea></div>
+          <div class="field narrow"><label for="sResearchMax">Max orgs</label><input id="sResearchMax" type="number" min="0" inputmode="numeric"></div>
+        </div>
+        <div class="field"><label for="sResearchFields">AI research fields: <code>field: what to find out</code></label><textarea id="sResearchFields"></textarea></div>
+        <div class="field"><label for="sContext">Context for the AI: what do you want to learn from your calendar?</label><textarea id="sContext"></textarea></div>
+      </details>
+      <div class="row">
+        <button id="btnSaveSettings">Save settings</button>
+        <button class="secondary" id="btnExportSettings">Export</button>
+        <button class="secondary" id="btnImportSettings">Import</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+      <div class="msg" id="sMsg" role="status"></div>
+    </div>
+  </details>
+
+  <!-- 4. Run -->
+  <details class="step" id="stepRun">
+    <summary><span class="num">4</span><span class="title">Choose a calendar and run</span><span class="state" id="stRun"></span></summary>
+    <div class="body">
+      <div id="calList" class="muted">Connect Google Calendar first, or use the sample data.</div>
+      <div class="row">
+        <div class="field"><label for="from">From</label><input type="month" id="from"></div>
+        <div class="field"><label for="to">To</label><input type="month" id="to"></div>
+      </div>
+      <div class="presets"><button class="secondary" data-preset="3">3 months</button><button class="secondary" data-preset="6">6 months</button><button class="secondary" data-preset="12">12 months</button></div>
+      <div class="field"><label for="runHighlights">Extra organizations to highlight this run</label><textarea id="runHighlights" placeholder="one per line"></textarea></div>
+      <div class="row">
+        <button id="btnRun">Analyze</button>
+        <button class="secondary" data-sample>Analyze sample data</button>
+      </div>
+      <div id="prog" hidden><div class="bar"><div id="progBar"></div></div><div class="muted" id="progMsg" aria-live="polite"></div>
+        <p class="hint">Keep this page open until it finishes.</p></div>
+      <div class="msg" id="runMsg" role="status"></div>
+    </div>
+  </details>
+
+  <section id="pastWrap" hidden>
+    <h2>Your analyses</h2>
+    <p class="hint">Stored only in this browser on this device.</p>
+    <div id="past"></div>
+  </section>
+
+  <footer class="foot"><a href="https://github.com/syoels/calendar-analyzer" target="_blank" rel="noopener">Source code</a> · open source, MIT license</footer>
+</main>
+
+<!-- ─── Dashboard ───────────────────────────────────────────────── -->
+<section id="dashView" hidden>
+  <nav class="dashnav"><button class="link" id="btnBack">← All analyses</button></nav>
+  <div id="dashboard"></div>
+</section>
+</body>
+</html>

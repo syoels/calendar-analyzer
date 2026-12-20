@@ -1,0 +1,358 @@
+// Calendar Analyzer — the browser app. Runs entirely on the user's device.
+import { loadConfig, pickEditable } from "./engine/config.js";
+import { AIClient, AIError } from "./engine/ai.js";
+import { CalendarClient, GoogleAuthError, buildAuthUrl, looksLikeClientId, parseRedirect, redirectUriFor } from "./engine/google.js";
+import { analysisFiles, dashboardData, runAnalysis, slugify } from "./engine/pipeline.js";
+import { buildDashboardHtml } from "./engine/export.js";
+import { formToSettings, monthRange, presetMonths, settingsToForm } from "./forms.js";
+import * as store from "./store.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function msg(id, text, ok) { const e = $(id); e.className = "msg " + (text ? (ok ? "ok" : "err") : ""); e.textContent = text || ""; }
+const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
+
+const KEY_HINTS = {
+  anthropic: "Create a key at console.anthropic.com → API keys.",
+  openai: "Create a key at platform.openai.com → API keys.",
+  gemini: "Create a key at aistudio.google.com → Get API key.",
+  "openai-compatible": "Any service that speaks the OpenAI API and allows requests from web pages (for example a hosted gateway). " +
+    "A model server on your own computer works when you run the app there with python app.py.",
+};
+
+let selectedCal = null;
+let dashboard = null;
+let running = false;
+
+// ─── Startup ─────────────────────────────────────────────────────
+function redirectUri() { return redirectUriFor({ origin: location.origin, pathname: location.pathname.replace(/index\.html$/, "") }); }
+
+function handleIncoming() {
+  const url = new URL(location.href);
+  const gcid = url.searchParams.get("gcid");
+  if (gcid && looksLikeClientId(gcid)) store.google.setClientId(gcid.trim());
+  if (url.searchParams.has("gcid")) { url.searchParams.delete("gcid"); history.replaceState(null, "", url.pathname + url.search + url.hash); }
+
+  if (/access_token=|error=/.test(location.hash)) {
+    try {
+      const token = parseRedirect(location.hash, store.google.takeState());
+      store.google.setToken(token);
+      history.replaceState(null, "", location.pathname + location.search + "#/");
+      return { open: "stepRun", ok: "Signed in to Google." };
+    } catch (e) {
+      history.replaceState(null, "", location.pathname + location.search + "#/");
+      return { open: "stepGoogle", err: e.message };
+    }
+  }
+  return null;
+}
+
+async function route() {
+  const m = /^#\/a\/(.+)$/.exec(location.hash);
+  if (m) return showDashboard(decodeURIComponent(m[1]));
+  if (dashboard) { dashboard.destroy(); dashboard = null; }
+  $("dashView").hidden = true;
+  $("home").hidden = false;
+  document.title = "Calendar Analyzer";
+}
+
+// ─── Status ─────────────────────────────────────────────────────
+function refresh() {
+  const cid = store.google.clientId(), token = store.google.token(), aiCfg = store.ai.get();
+  const gDone = !!token;
+  $("chipGoogle").textContent = "Google: " + (gDone ? "connected" : cid ? "sign-in needed" : "not set up");
+  $("chipGoogle").className = "chip " + (gDone ? "ok" : "warn");
+  $("chipAI").textContent = "AI: " + (aiCfg ? `${aiCfg.provider} · ${aiCfg.model}` : "off (optional)");
+  $("chipAI").className = "chip " + (aiCfg ? "ok" : "");
+
+  $("stepGoogle").classList.toggle("done", gDone);
+  $("stGoogle").textContent = gDone ? "Connected" : cid ? "Sign in" : "Set up";
+  $("gSetup").hidden = !!cid;
+  $("gSignIn").hidden = !cid || gDone;
+  $("gDone").hidden = !gDone;
+  if (gDone) $("gExpiry").textContent = `(for about ${Math.max(1, Math.round((token.expiresAt - Date.now()) / 60000))} more minutes)`;
+
+  $("stepAI").classList.toggle("done", !!aiCfg);
+  $("stAI").textContent = aiCfg ? "Connected" : "Skip or connect";
+  $("aiForm").hidden = !!aiCfg;
+  $("aiDone").hidden = !aiCfg;
+  if (aiCfg) {
+    $("aiDesc").textContent = `${aiCfg.provider} · ${aiCfg.model}`;
+    $("aiWhere").textContent = store.ai.remembered() ? "(remembered on this device)" : "(until you close this tab)";
+  }
+  $("stSettings").textContent = Object.keys(store.settings.get()).length ? "Saved" : "Defaults";
+  if (gDone && !$("calList").dataset.loaded) loadCalendars();
+  if (!gDone) { $("calList").textContent = "Connect Google Calendar first, or use the sample data."; delete $("calList").dataset.loaded; selectedCal = null; }
+}
+
+// ─── Google ─────────────────────────────────────────────────────
+$("gOrigin").textContent = location.origin;
+$("gRedirect").textContent = redirectUri();
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }
+  catch { const r = document.createRange(); r.selectNodeContents($(b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); }
+});
+$("btnSaveClient").onclick = () => {
+  const id = $("gClientId").value.trim();
+  if (!looksLikeClientId(id)) return msg("gMsg", "That doesn't look like a Client ID. It should end in .apps.googleusercontent.com.");
+  store.google.setClientId(id);
+  msg("gMsg", "Saved. Now sign in.", true);
+  refresh();
+};
+$("btnChangeClient").onclick = () => { store.google.setClientId(""); store.google.setToken(null); refresh(); };
+$("btnSignIn").onclick = () => {
+  location.assign(buildAuthUrl({ clientId: store.google.clientId(), redirectUri: redirectUri(), state: store.google.newState() }));
+};
+$("btnSignOut").onclick = () => { store.google.setToken(null); msg("gMsg", "Signed out on this device.", true); refresh(); };
+
+async function loadCalendars() {
+  const list = $("calList");
+  list.textContent = "Loading your calendars…";
+  try {
+    const cals = await new CalendarClient({ accessToken: store.google.token().accessToken }).listCalendars();
+    list.dataset.loaded = "1";
+    list.innerHTML = cals.map((c, i) => `<div class="cal" role="radio" tabindex="0" aria-checked="false" data-i="${i}">
+        <span class="dot" style="background:${esc(c.backgroundColor || "#3b82f6")}"></span>
+        <div class="t"><div>${esc(c.summary)}${c.primary ? ' <span class="muted">(primary)</span>' : ""}</div><div class="hint">${esc(c.id)}</div></div></div>`).join("") || "No calendars found.";
+    list.querySelectorAll(".cal").forEach(el => {
+      const pick = () => {
+        list.querySelectorAll(".cal").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-checked", "false"); });
+        el.classList.add("sel"); el.setAttribute("aria-checked", "true");
+        selectedCal = cals[+el.dataset.i];
+      };
+      el.onclick = pick;
+      el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+    });
+    const primary = cals.findIndex(c => c.primary);
+    if (primary >= 0) list.querySelectorAll(".cal")[primary].click();
+  } catch (e) {
+    if (e instanceof GoogleAuthError) { store.google.setToken(null); refresh(); msg("gMsg", e.message); $("stepGoogle").open = true; }
+    list.textContent = e.message;
+  }
+}
+
+// ─── AI ─────────────────────────────────────────────────────────
+function onProvider() {
+  const p = $("aiProvider").value;
+  $("aiBaseRow").hidden = p !== "openai-compatible";
+  $("aiHint").textContent = KEY_HINTS[p];
+  $("aiModels").innerHTML = "";
+  $("aiModelPick").hidden = true;
+}
+$("aiProvider").onchange = onProvider;
+onProvider();
+const aiForm = () => ({ provider: $("aiProvider").value, apiKey: $("aiKey").value.trim(), baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim() });
+
+$("btnModels").onclick = async () => {
+  msg("aiMsg", "");
+  $("btnModels").disabled = true;
+  try {
+    const models = await AIClient.listModels(aiForm());
+    $("aiModels").innerHTML = models.map(m => `<option value="${esc(m)}">`).join("");
+    // datalists are awkward on phones: also offer a plain picker
+    const pick = $("aiModelPick");
+    pick.innerHTML = `<option value="">Choose a model (${models.length})…</option>` + models.map(m => `<option>${esc(m)}</option>`).join("");
+    pick.hidden = !models.length;
+    msg("aiMsg", models.length ? `${models.length} models available.` : "No models listed. Type a model name.", true);
+  } catch (e) {
+    msg("aiMsg", e.message);
+  } finally { $("btnModels").disabled = false; }
+};
+$("aiModelPick").onchange = e => { if (e.target.value) $("aiModel").value = e.target.value; };
+
+$("btnConnect").onclick = async () => {
+  msg("aiMsg", "");
+  const f = aiForm();
+  $("btnConnect").disabled = true;
+  $("btnConnect").textContent = "Testing…";
+  try {
+    const client = new AIClient({ ...f, maxRetries: 1 });
+    await client.ping();
+    store.ai.set({ provider: client.provider, model: client.model, apiKey: client.apiKey, baseUrl: f.baseUrl }, $("aiRemember").checked);
+    $("aiKey").value = "";
+    msg("aiMsg", "Connected.", true);
+    refresh();
+  } catch (e) {
+    msg("aiMsg", e instanceof AIError ? e.message : String(e.message || e));
+  } finally { $("btnConnect").disabled = false; $("btnConnect").textContent = "Connect & test"; }
+};
+$("btnDisconnect").onclick = () => { store.ai.clear(); msg("aiMsg", "Disconnected. The key was removed from this device.", true); refresh(); };
+
+function currentAI() {
+  const c = store.ai.get();
+  return c ? new AIClient({ provider: c.provider, model: c.model, apiKey: c.apiKey, baseUrl: c.baseUrl }) : null;
+}
+
+// ─── Settings ───────────────────────────────────────────────────
+const FORM_IDS = ["sOwnerName", "sOwnerEmails", "sOrgName", "sOrgDomains", "sTeam", "sCategories", "sDefaultCat", "sOrgLabel",
+  "sHighlighted", "sAliases", "sDomainNames", "sFocusLabel", "sMinMeetings", "sFocusCats", "sFocusOrgs", "sResearchCats",
+  "sResearchMax", "sResearchFields", "sContext"];
+function loadSettingsForm() {
+  const f = settingsToForm(loadConfig(store.settings.get()));
+  for (const id of FORM_IDS) $(id).value = f[id];
+}
+$("btnSaveSettings").onclick = () => {
+  const f = Object.fromEntries(FORM_IDS.map(id => [id, $(id).value]));
+  store.settings.set(pickEditable(formToSettings(f, store.settings.get())));
+  loadSettingsForm();
+  msg("sMsg", "Saved on this device. They apply to the next analysis.", true);
+  refresh();
+};
+$("btnExportSettings").onclick = () => download("calendar-analyzer-settings.json", JSON.stringify(store.settings.get(), null, 2) + "\n", "application/json");
+$("btnImportSettings").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("not a settings object");
+    const clean = pickEditable(data);
+    loadConfig(clean);   // validate
+    store.settings.set(clean);
+    loadSettingsForm();
+    msg("sMsg", "Imported.", true);
+    refresh();
+  } catch (err) {
+    msg("sMsg", `Couldn't import that file: ${err.message}`);
+  }
+};
+
+// ─── Run ────────────────────────────────────────────────────────
+function preset(n) { const p = presetMonths(n); $("from").value = p.from; $("to").value = p.to; }
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => preset(+b.dataset.preset));
+preset(6);
+document.querySelectorAll("[data-sample]").forEach(b => b.onclick = () => { $("stepRun").open = true; run({ source: "sample" }); });
+$("btnRun").onclick = () => {
+  if (!store.google.token()) return msg("runMsg", "Connect Google Calendar first (step 1), or analyze the sample data.");
+  if (!selectedCal) return msg("runMsg", "Pick a calendar above.");
+  const range = monthRange($("from").value, $("to").value);
+  if (!range) return msg("runMsg", "Choose a valid date range.");
+  run({ source: "google", calendar: selectedCal, range });
+};
+
+async function fetchJSON(path) {
+  const r = await fetch(path, { cache: "no-store" });
+  if (!r.ok) throw new Error(`Couldn't load ${path} (${r.status})`);
+  return r.json();
+}
+
+async function run(job) {
+  if (running) return;
+  running = true;
+  msg("runMsg", "");
+  document.querySelectorAll("#btnRun, [data-sample]").forEach(b => (b.disabled = true));
+  $("prog").hidden = false;
+  const progress = ({ message, percent }) => { $("progBar").style.width = (percent || 0) + "%"; $("progMsg").textContent = message || ""; };
+  progress({ message: "Starting…", percent: 2 });
+  let lock = null;
+  try { lock = await navigator.wakeLock?.request("screen"); } catch { /* not supported or denied */ }
+  try {
+    let events, cfg, meta;
+    if (job.source === "sample") {
+      const [sample, sampleCfg] = await Promise.all([fetchJSON("samples/sample_events.json"), fetchJSON("samples/sample_config.json")]);
+      events = sample.events;
+      cfg = loadConfig(sampleCfg);
+      meta = { calendar_name: sample.calendar_name || "Sample calendar", start_date: events[0].start.slice(0, 10), end_date: events[events.length - 1].start.slice(0, 10), source: "sample" };
+    } else {
+      cfg = loadConfig(store.settings.get());
+      progress({ message: "Fetching calendar events…", percent: 5 });
+      const client = new CalendarClient({ accessToken: store.google.token().accessToken });
+      events = await client.getEvents(job.calendar.id, job.range.timeMin, job.range.timeMax,
+        n => progress({ message: `Fetching calendar events… ${n}`, percent: 8 }));
+      meta = { calendar_name: job.calendar.summary || "Calendar", start_date: job.range.startDate, end_date: job.range.endDate, source: "google" };
+    }
+    if (!events.length) { progress({ message: "", percent: 0 }); msg("runMsg", "No events in that date range."); return; }
+    const known = new Set(cfg.highlighted.map(h => h.name.toLowerCase()));
+    for (const n of lines("runHighlights")) if (!known.has(n.toLowerCase())) cfg.highlighted.push({ name: n, label: "" });
+
+    const result = await runAnalysis(events, cfg, { ai: currentAI(), progress, meta });
+    const id = `${slugify(meta.calendar_name)}-${Date.now().toString(36)}`;
+    await store.analyses.put({ id, created: new Date().toISOString(), meta: result.meta, result });
+    msg("runMsg", `Done: ${result.meta.meetings_count} meetings, ${result.meta.organizations_count} organizations.`, true);
+    await loadPast();
+    location.hash = `#/a/${encodeURIComponent(id)}`;
+  } catch (e) {
+    if (e instanceof GoogleAuthError) { store.google.setToken(null); refresh(); }
+    msg("runMsg", e.message || String(e));
+  } finally {
+    running = false;
+    $("prog").hidden = true;
+    document.querySelectorAll("#btnRun, [data-sample]").forEach(b => (b.disabled = false));
+    try { await lock?.release(); } catch { /* already released */ }
+  }
+}
+
+// ─── Analyses ───────────────────────────────────────────────────
+async function loadPast() {
+  const list = await store.analyses.list();
+  $("pastWrap").hidden = !list.length;
+  $("past").innerHTML = list.map(a => `<div class="past">
+      <div><div class="name">${esc(a.meta.calendar_name)}</div>
+        <div class="hint">${a.meta.meetings_count} meetings · ${esc(a.meta.start_date || "")} → ${esc(a.meta.end_date || "")} · ${a.meta.ai ? "AI" : "rules only"}</div></div>
+      <div class="acts"><button class="link" data-open="${esc(a.id)}">Open</button><button class="danger" data-del="${esc(a.id)}">Delete</button></div></div>`).join("");
+  $("past").querySelectorAll("[data-open]").forEach(b => b.onclick = () => { location.hash = `#/a/${encodeURIComponent(b.dataset.open)}`; });
+  $("past").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this analysis from this device?")) return;
+    await store.analyses.remove(b.dataset.del);
+    loadPast();
+  });
+}
+
+async function showDashboard(id) {
+  const rec = await store.analyses.get(id);
+  if (!rec) { location.hash = "#/"; return; }
+  await scriptsReady();
+  $("home").hidden = true;
+  $("dashView").hidden = false;
+  if (dashboard) dashboard.destroy();
+  const r = rec.result;
+  const name = r.meta.calendar_name || "calendar";
+  document.title = `${name} · Calendar Analyzer`;
+  const files = analysisFiles(r);
+  dashboard = window.CalendarDashboard.mount($("dashboard"), dashboardData(r), {
+    actions: [
+      { label: "Save dashboard file", onClick: () => exportDashboard(r) },
+      ...Object.keys(files).filter(f => f !== "raw_events.json").map(f => ({ label: f, onClick: () => download(f, files[f], f.endsWith(".csv") ? "text/csv" : f.endsWith(".json") ? "application/json" : "text/markdown") })),
+    ],
+  });
+  scrollTo(0, 0);
+}
+
+async function exportDashboard(result) {
+  const [d3, js, css] = await Promise.all(["vendor/d3.v7.min.js", "dashboard.js", "dashboard.css"].map(p => fetch(p).then(r => r.text())));
+  const name = result.meta.calendar_name || "calendar";
+  const html = buildDashboardHtml({ d3, dashboardJs: js, dashboardCss: css }, dashboardData(result), `${name} · dashboard`);
+  download(`${slugify(name)}-dashboard.html`, html, "text/html");
+}
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type: type || "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function scriptsReady() {
+  if (window.CalendarDashboard && window.d3) return Promise.resolve();
+  return new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
+}
+
+$("btnBack").onclick = () => { location.hash = "#/"; };
+window.addEventListener("hashchange", route);
+
+// ─── Go ─────────────────────────────────────────────────────────
+const incoming = handleIncoming();
+refresh();
+loadSettingsForm();
+loadPast();
+if (incoming?.ok) msg("gMsg", incoming.ok, true);
+if (incoming?.err) msg("gMsg", incoming.err);
+if (incoming?.open) $(incoming.open).open = true;
+else if (store.google.token()) $("stepRun").open = true;
+else $("stepGoogle").open = true;
+route();

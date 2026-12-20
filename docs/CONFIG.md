@@ -1,8 +1,8 @@
 # Settings reference
 
-The web page writes these to `config.json` (step 3, *Your settings*). You can also edit the file by hand. If you prefer YAML, `config.yaml` works too once PyYAML is installed (`pip install pyyaml`); `config.json` wins if both exist.
+In the app, set these in step 3, *Your settings*. They're saved in the browser on that device. **Export** and **Import** move them between devices as a JSON file. The command line (`node cli.mjs`) reads the same JSON from `config.json` in the project folder, or from `--config FILE`. A starting point is [`config.example.json`](../config.example.json).
 
-Every key is optional. Without any settings the tool still works:
+Every key is optional. Without any settings:
 - organizations come from email domains
 - meetings with only your own domain count as internal
 - everything else falls into the default category
@@ -14,15 +14,14 @@ Every key is optional. Without any settings the tool still works:
 | `organization.name` | Your organization's name, used for internal meetings | `"YourCo"` |
 | `organization.domains` | Email domains that count as internal | `["yourco.example"]` |
 | `team_members` | Colleagues by name or email, treated as internal | `["Sam", "sam@other.example"]` |
-| `categories` | Ordered rules. The first match wins. Each rule has `name`, plus any of `keywords` (matched in titles and org names), `domains` and `organizations`. An optional `color` sets its colour. | see below |
+| `categories` | Ordered rules. The first match wins. Each rule has `name`, plus any of `keywords` (matched as whole words in titles and org names), `domains` and `organizations`. An optional `color` sets its colour. | see below |
 | `default_category` | Category for external meetings that no rule matches | `"External"` |
 | `highlighted` | Organizations to mark in gold, each with an optional label | `[{"name": "Northwind", "label": "key account"}]` |
 | `aliases` | Short forms or typos that mean a known org | `{"NW": "Northwind"}` |
 | `domain_names` | Display names for email domains | `{"nw-mail.example": "Northwind"}` |
-| `focus.categories` / `focus.organizations` | What the *focus* filter in the charts keeps | `["Clients"]` |
-| `labels.organization` / `labels.focus` | Wording used in the charts | `"Account"`, `"Clients"` |
-| `vis.min_meetings` | Default *min meetings* filter in the timeline | `2` |
-| `vis.last_meeting_days` | Default *last met within* filter (0 = any) | `30` |
+| `focus.categories` / `focus.organizations` | What the dashboard's *focus* filter keeps | `["Clients"]` |
+| `labels.organization` / `labels.focus` | Wording used in the dashboard | `"Account"`, `"Clients"` |
+| `vis.min_meetings` | Default *min meetings* on the Timeline | `2` |
 | `research.categories` | AI only: which categories to research (empty = the most-met orgs) | `["Partners"]` |
 | `research.max_orgs` | AI only: how many orgs to research per run | `20` |
 | `research.fields` | AI only: what to find out per org | `[{"field": "summary", "description": "What they do"}]` |
@@ -41,16 +40,19 @@ Example `categories`:
 ]
 ```
 
+The settings form edits names and keywords. Domains, organizations and colours added in the JSON file are kept when you save from the form.
+
 ## Prep blocks
 
-A *prep block* is a short solo event (one or two words, no guests, no video link) whose title names an organization you also really met, such as a 15-minute "Northwind" block before a call. These appear dashed and grey in the timeline. They are excluded from meeting counts and from the *last met* filter.
+A *prep block* is a short solo event (one or two words, no guests, no video link) whose title names an organization you also really met, such as a 15-minute "Northwind" block before a call. These appear dashed and grey on the Timeline. They are excluded from meeting counts.
 
-## Editing results by hand
+## AI settings for the command line
 
-Edit `meetings.csv` in `analysis_outputs/<name>/`, then redraw the charts:
+The app keeps the AI connection on the device (step 2). The command line reads it from the environment or from a `.env` file in the project folder:
 
 ```bash
-python analyze.py --rebuild-vis analysis_outputs/<name>
+AI_PROVIDER=anthropic        # anthropic | openai | gemini | openai-compatible
+AI_API_KEY=...
+AI_MODEL=...
+AI_BASE_URL=                 # only for openai-compatible
 ```
-
-Charts served by the app read the live CSV, so a browser refresh also picks up your edits.
