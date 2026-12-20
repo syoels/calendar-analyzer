@@ -46,7 +46,7 @@ export class AnalysisEngine {
   }
 
   async enrich(rows, progress) {
-    const bs = Math.max(1, parseInt(this.cfg.analysis?.batch_size, 10) || 10);
+    const bs = Math.max(1, parseInt(this.cfg.analysis?.batch_size, 10) || 20);
     for (let i = 0; i < rows.length; i += bs) {
       const chunk = rows.slice(i, i + bs);
       if (progress) progress(i, rows.length);
@@ -145,6 +145,33 @@ export class AnalysisEngine {
     }
     data.name = org;
     return data;
+  }
+
+  /**
+   * Research several organizations in one request: [{ name, examples }] → { name: {name, field…} }.
+   * Every requested organization gets an entry; anything missing or unparseable is 'unknown'.
+   */
+  async researchOrgs(orgs) {
+    const fields = this.cfg.research.fields;
+    const unknown = name => ({ ...Object.fromEntries(fields.map(f => [f.field, "unknown"])), name });
+    const spec = fields.map(f => `    "${f.field}": "${f.description}"`).join(",\n");
+    const list = orgs.map(o => `- ${o.name}` + (o.examples?.length ? ` (seen in: ${o.examples.slice(0, 3).join("; ")})` : "")).join("\n");
+    const prompt = `Organizations:\n${list}\n\n` +
+      "These organizations appear in the owner's calendar. From your own knowledge only, return one JSON object " +
+      "with each organization's exact name (as listed above) as a key:\n" +
+      `{\n  "<organization name>": {\n${spec}\n  }\n}\n` +
+      "Use 'unknown' for anything you are not sure about. Do not guess.";
+    let data = {};
+    try {
+      const parsed = parseJsonReply(await this.ai.complete(this.systemPrompt(), prompt, Math.min(8000, 400 + 250 * orgs.length)));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed;
+    } catch { /* fall through to 'unknown' */ }
+    const out = {};
+    for (const o of orgs) {
+      const got = data[o.name];
+      out[o.name] = got && typeof got === "object" && !Array.isArray(got) ? { ...unknown(o.name), ...got, name: o.name } : unknown(o.name);
+    }
+    return out;
   }
 
   notes(statsMarkdown) {

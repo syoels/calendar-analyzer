@@ -4,7 +4,8 @@ import { AIClient, AIError } from "./engine/ai.js";
 import { CalendarClient, GoogleAuthError, buildAuthUrl, looksLikeClientId, parseRedirect, redirectUriFor } from "./engine/google.js";
 import { analysisFiles, dashboardData, mergeCalendars, runAnalysis, slugify } from "./engine/pipeline.js";
 import { buildDashboardHtml } from "./engine/export.js";
-import { formToSettings, monthRange, presetMonths, settingsToForm } from "./forms.js";
+import { formToSettings, monthRange, pickDefaultModel, presetMonths, settingsToForm } from "./forms.js";
+import { buildAskPrompt } from "./engine/prompt.js";
 import * as store from "./store.js";
 
 const $ = id => document.getElementById(id);
@@ -12,10 +13,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 function msg(id, text, ok) { const e = $(id); e.className = "msg " + (text ? (ok ? "ok" : "err") : ""); e.textContent = text || ""; }
 const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
 
+const KEY_PAGES = {
+  gemini: ["https://aistudio.google.com/apikey", "Opens Google AI Studio: tap Create API key."],
+  anthropic: ["https://console.anthropic.com/settings/keys", "Opens the Anthropic Console: tap Create Key (needs API credit)."],
+  openai: ["https://platform.openai.com/api-keys", "Opens the OpenAI dashboard: tap Create new secret key (needs API credit)."],
+};
 const KEY_HINTS = {
-  anthropic: "Create a key at console.anthropic.com → API keys.",
-  openai: "Create a key at platform.openai.com → API keys.",
-  gemini: "Create a key at aistudio.google.com → Get API key.",
   "openai-compatible": "Any service that speaks the OpenAI API and allows requests from web pages (for example a hosted gateway). " +
     "A model server on your own computer works when you run the app there with python app.py.",
 };
@@ -151,54 +154,117 @@ function paintCalendars() {
 // ─── AI ─────────────────────────────────────────────────────────
 function onProvider() {
   const p = $("aiProvider").value;
+  const page = KEY_PAGES[p];
   $("aiBaseRow").hidden = p !== "openai-compatible";
-  $("aiHint").textContent = KEY_HINTS[p];
+  $("keySteps").hidden = !page;
+  $("geminiNote").hidden = p !== "gemini";
+  $("getKeyHint").textContent = page ? page[1] : "";
+  $("aiHint").textContent = KEY_HINTS[p] || "";
+  if (!page) $("aiManual").open = true;
   $("aiModels").innerHTML = "";
+  $("aiModel").value = "";
   $("aiModelPick").hidden = true;
 }
 $("aiProvider").onchange = onProvider;
 onProvider();
 const aiForm = () => ({ provider: $("aiProvider").value, apiKey: $("aiKey").value.trim(), baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim() });
 
-$("btnModels").onclick = async () => {
+$("btnGetKey").onclick = () => { const page = KEY_PAGES[$("aiProvider").value]; if (page) window.open(page[0], "_blank", "noopener"); };
+
+// Paste → fetch the models → preselect one → test the connection. One tap after copying the key.
+$("btnPaste").onclick = async () => {
+  msg("aiMsg", "");
+  const text = await readClipboard();
+  if (!text) {
+    $("aiManual").open = true;
+    $("aiKey").focus();
+    return msg("aiMsg", "Couldn't read the clipboard here. Paste the key into the API key box, then tap Load models and Connect.");
+  }
+  $("aiKey").value = text;
+  if (await loadModels()) await connect();
+};
+
+/** Clipboard text, or "" if the browser won't give it (denied, unsupported, or no answer within 8 seconds). */
+async function readClipboard() {
+  try {
+    const perm = await navigator.permissions?.query({ name: "clipboard-read" }).catch(() => null);
+    if (perm?.state === "denied" || !navigator.clipboard?.readText) return "";
+    const timeout = new Promise(resolve => setTimeout(() => resolve(""), 8000));
+    return String((await Promise.race([navigator.clipboard.readText(), timeout])) || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+async function loadModels() {
   msg("aiMsg", "");
   $("btnModels").disabled = true;
   try {
-    const models = await AIClient.listModels(aiForm());
+    const f = aiForm();
+    const models = await AIClient.listModels(f);
     $("aiModels").innerHTML = models.map(m => `<option value="${esc(m)}">`).join("");
     // datalists are awkward on phones: also offer a plain picker
     const pick = $("aiModelPick");
     pick.innerHTML = `<option value="">Choose a model (${models.length})…</option>` + models.map(m => `<option>${esc(m)}</option>`).join("");
     pick.hidden = !models.length;
+    if (!$("aiModel").value.trim()) $("aiModel").value = pickDefaultModel(f.provider, models);
+    pick.value = $("aiModel").value;
     msg("aiMsg", models.length ? `${models.length} models available.` : "No models listed. Type a model name.", true);
+    return !!$("aiModel").value.trim();
   } catch (e) {
+    $("aiManual").open = true;
     msg("aiMsg", e.message);
+    return false;
   } finally { $("btnModels").disabled = false; }
-};
+}
+$("btnModels").onclick = loadModels;
 $("aiModelPick").onchange = e => { if (e.target.value) $("aiModel").value = e.target.value; };
 
-$("btnConnect").onclick = async () => {
+async function connect() {
   msg("aiMsg", "");
   const f = aiForm();
-  $("btnConnect").disabled = true;
+  $("btnConnect").disabled = $("btnPaste").disabled = true;
   $("btnConnect").textContent = "Testing…";
   try {
     const client = new AIClient({ ...f, maxRetries: 1 });
     await client.ping();
     store.ai.set({ provider: client.provider, model: client.model, apiKey: client.apiKey, baseUrl: f.baseUrl }, $("aiRemember").checked);
     $("aiKey").value = "";
-    msg("aiMsg", "Connected.", true);
+    msg("aiMsg", `Connected (${client.model}).`, true);
     refresh();
   } catch (e) {
+    $("aiManual").open = true;
     msg("aiMsg", e instanceof AIError ? e.message : String(e.message || e));
-  } finally { $("btnConnect").disabled = false; $("btnConnect").textContent = "Connect & test"; }
-};
+  } finally { $("btnConnect").disabled = $("btnPaste").disabled = false; $("btnConnect").textContent = "Connect & test"; }
+}
+$("btnConnect").onclick = connect;
 $("btnDisconnect").onclick = () => { store.ai.clear(); msg("aiMsg", "Disconnected. The key was removed from this device.", true); refresh(); };
 
 function currentAI() {
   const c = store.ai.get();
   return c ? new AIClient({ provider: c.provider, model: c.model, apiKey: c.apiKey, baseUrl: c.baseUrl }) : null;
 }
+
+// ─── Ask my AI app ──────────────────────────────────────────────
+function openAsk(result) {
+  const text = buildAskPrompt(result, { context: loadConfig(store.settings.get()).analysis.context });
+  $("askText").value = text;
+  $("btnAskShare").hidden = typeof navigator.share !== "function";
+  msg("askMsg", "");
+  $("askModal").hidden = false;
+}
+$("btnAskClose").onclick = () => { $("askModal").hidden = true; };
+$("askModal").onclick = e => { if (e.target === $("askModal")) $("askModal").hidden = true; };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("askModal").hidden = true; });
+$("btnAskShare").onclick = async () => {
+  try { await navigator.share({ title: "My calendar summary", text: $("askText").value }); }
+  catch (e) { if (e.name !== "AbortError") msg("askMsg", "Sharing didn't work here. Tap Copy instead."); }
+};
+$("btnAskCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("askText").value); }
+  catch { $("askText").select(); document.execCommand("copy"); }
+  msg("askMsg", "Copied. Open your AI app and paste it into a new chat.", true);
+};
 
 // ─── Settings ───────────────────────────────────────────────────
 const FORM_IDS = ["sOwnerName", "sOwnerEmails", "sOrgName", "sOrgDomains", "sTeam", "sCategories", "sDefaultCat", "sOrgLabel",
@@ -261,7 +327,12 @@ async function run(job) {
   msg("runMsg", "");
   document.querySelectorAll("#btnRun, [data-sample]").forEach(b => (b.disabled = true));
   $("prog").hidden = false;
-  const progress = ({ message, percent }) => { $("progBar").style.width = (percent || 0) + "%"; $("progMsg").textContent = message || ""; };
+  let lastPercent = 0;
+  const progress = ({ message, percent }) => {
+    lastPercent = percent || lastPercent;
+    $("progBar").style.width = lastPercent + "%";
+    $("progMsg").textContent = message || "";
+  };
   progress({ message: "Starting…", percent: 2 });
   let lock = null;
   try { lock = await navigator.wakeLock?.request("screen"); } catch { /* not supported or denied */ }
@@ -296,7 +367,9 @@ async function run(job) {
     const known = new Set(cfg.highlighted.map(h => h.name.toLowerCase()));
     for (const n of lines("runHighlights")) if (!known.has(n.toLowerCase())) cfg.highlighted.push({ name: n, label: "" });
 
-    const result = await runAnalysis(events, cfg, { ai: currentAI(), progress, meta });
+    const ai = currentAI();
+    if (ai) ai.onWait = ms => progress({ message: `The AI asked to slow down (free tiers allow only a few requests a minute). Waiting ${Math.ceil(ms / 1000)}s…`, percent: lastPercent });
+    const result = await runAnalysis(events, cfg, { ai, progress, meta });
     const id = `${slugify(meta.calendar_name)}-${Date.now().toString(36)}`;
     await store.analyses.put({ id, created: new Date().toISOString(), meta: result.meta, result });
     msg("runMsg", `Done: ${result.meta.meetings_count} meetings, ${result.meta.organizations_count} organizations.`, true);
@@ -342,6 +415,7 @@ async function showDashboard(id) {
   const files = analysisFiles(r);
   dashboard = window.CalendarDashboard.mount($("dashboard"), dashboardData(r), {
     actions: [
+      { label: "✨ Ask my AI app", onClick: () => openAsk(r) },
       { label: "Save dashboard file", onClick: () => exportDashboard(r) },
       ...Object.keys(files).filter(f => f !== "raw_events.json").map(f => ({ label: f, onClick: () => download(f, files[f], f.endsWith(".csv") ? "text/csv" : f.endsWith(".json") ? "application/json" : "text/markdown") })),
     ],

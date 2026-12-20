@@ -26,7 +26,7 @@ Every key is optional. Without any settings:
 | `research.max_orgs` | AI only: how many orgs to research per run | `20` |
 | `research.fields` | AI only: what to find out per org | `[{"field": "summary", "description": "What they do"}]` |
 | `analysis.context` | AI only: free text about what you want to learn | `"Which relationships are going quiet?"` |
-| `analysis.batch_size` | AI only: events per request | `10` |
+| `analysis.batch_size` | AI only: events per request (fewer requests matter on free tiers) | `20` |
 | `personal_email_domains` | Webmail domains whose senders count as individuals (a sensible list is built in) | |
 | `ignored_email_patterns` | Calendar-system addresses to ignore (rooms, groups) | |
 

@@ -94,3 +94,18 @@ export function presetMonths(months, now = new Date()) {
   const p = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   return { from: p(new Date(now.getFullYear(), now.getMonth() - months + 1, 1)), to: p(now) };
 }
+
+/** A sensible model to preselect after "Load models" (the user can always change it). */
+export function pickDefaultModel(provider, models) {
+  const list = (models || []).filter(Boolean);
+  const skip = /(image|tts|audio|live|embed|vision|whisper|dall|moderation|realtime|transcribe|search|computer)/i;
+  const usable = list.filter(m => !skip.test(m));
+  const latest = xs => xs.slice().sort((a, b) => b.localeCompare(a, "en", { numeric: true }))[0];
+  if (provider === "gemini") {
+    const flash = usable.filter(m => /flash/i.test(m) && !/lite/i.test(m));
+    return latest(flash.filter(m => !/preview|exp/i.test(m))) || latest(flash) || usable[0] || list[0] || "";
+  }
+  if (provider === "anthropic") return latest(usable.filter(m => /sonnet/i.test(m))) || usable[0] || list[0] || "";
+  if (provider === "openai") return latest(usable.filter(m => /gpt.*mini/i.test(m))) || latest(usable.filter(m => /^gpt/i.test(m))) || usable[0] || list[0] || "";
+  return usable[0] || list[0] || "";
+}

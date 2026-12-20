@@ -61,8 +61,9 @@ def fake_ai_text(user):
     blocks = re.split(r"--- EVENT (\d+) ---", user)
     if len(blocks) > 1:
         return json.dumps([{"index": int(i), "purpose": f"Fake purpose {i}", "confidence": "high"} for i in blocks[1::2]])
-    if user.startswith("Organization:"):
-        return json.dumps({"summary": "A fictional organization", "size": "unknown"})
+    if user.startswith("Organizations:"):
+        names = [l[2:].split(" (seen in:")[0] for l in user.split("\n\n")[0].split("\n")[1:]]
+        return json.dumps({n: {"summary": "A fictional organization", "size": "unknown"} for n in names})
     if "statistical summary" in user:
         return "## Fake AI notes\n- something worth attention"
     return "ok"
@@ -99,8 +100,10 @@ class BrowserApp(unittest.TestCase):
         cls.browser.close()
         cls.pw.stop()
 
-    def context(self, **kw):
+    def context(self, clipboard=True, **kw):
         ctx = self.browser.new_context(accept_downloads=True, **kw)
+        if clipboard:
+            ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=self.base.rstrip("/"))
         self.ai_requests, self.google_requests, self.errors = [], [], []
 
         def auth(route):
@@ -139,9 +142,30 @@ class BrowserApp(unittest.TestCase):
         ctx.route("https://accounts.google.com/o/oauth2/v2/auth**", auth)
         ctx.route("https://www.googleapis.com/calendar/v3/**", calendar)
         ctx.route("https://api.anthropic.com/**", anthropic)
+
+        def gemini(route):
+            req = route.request
+            cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}
+            if req.method == "OPTIONS":
+                return route.fulfill(status=204, headers=cors)
+            self.ai_requests.append((req.method, req.url, req.headers))
+            if "/models?" in req.url or req.url.endswith("/models"):
+                return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps({"models": [
+                    {"name": "models/gemini-9-pro", "supportedGenerationMethods": ["generateContent"]},
+                    {"name": "models/gemini-9-flash", "supportedGenerationMethods": ["generateContent"]},
+                    {"name": "models/gemini-9-flash-lite", "supportedGenerationMethods": ["generateContent"]}]}))
+            body = json.loads(req.post_data)
+            text = fake_ai_text(body["contents"][0]["parts"][0]["text"])
+            route.fulfill(status=200, content_type="application/json", headers=cors,
+                          body=json.dumps({"candidates": [{"content": {"parts": [{"text": text}]}}]}))
+
+        ctx.route("https://generativelanguage.googleapis.com/**", gemini)
         # nothing else may leave the device
-        ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1|localhost|accounts\.google\.com|www\.googleapis\.com|api\.anthropic\.com).*"),
+        ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1|localhost|accounts\.google\.com|www\.googleapis\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com).*"),
                   lambda route: (self.errors.append("unexpected request " + route.request.url), route.abort()))
+        # the providers' key pages (registered last, so they take precedence over the catch-all above)
+        ctx.route("https://console.anthropic.com/**", lambda r: r.fulfill(status=200, body="key page"))
+        ctx.route("https://aistudio.google.com/**", lambda r: r.fulfill(status=200, body="key page"))
         page = ctx.new_page()
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
@@ -170,12 +194,14 @@ class BrowserApp(unittest.TestCase):
 
             # 2. AI: list models, pick one, connect (keys go straight to the provider)
             open_step(page, "stepAI")
-            page.fill("#aiKey", "sk-test-key")
-            page.click("#btnModels")
-            page.wait_for_selector("#aiModelPick:not([hidden])")
-            page.select_option("#aiModelPick", "fake-model-a")
-            self.assertEqual(page.input_value("#aiModel"), "fake-model-a")
-            page.click("#btnConnect")
+            page.select_option("#aiProvider", "anthropic")
+            self.assertFalse(page.is_visible("#geminiNote"))                 # free-tier note is Gemini's only
+            with page.expect_popup() as pop:
+                page.click("#btnGetKey")                                    # opens the provider's key page
+            self.assertTrue(pop.value.url.startswith("https://console.anthropic.com/"), pop.value.url)
+            pop.value.close()
+            page.evaluate("navigator.clipboard.writeText('sk-test-key')")   # the user copied their key there
+            page.click("#btnPaste")                                         # one tap: models → default → connect
             page.wait_for_selector("#aiDone:not([hidden])")
             self.assertIn("anthropic · fake-model-a", page.text_content("#chipAI"))
             post = [r for r in self.ai_requests if r[0] == "POST"][0]
@@ -207,6 +233,20 @@ class BrowserApp(unittest.TestCase):
             page.tap(".cd-sheet header button")
             page.click('.cd-tab[data-view="notes"]')
             self.assertIn("Fake AI notes", page.text_content(".cd-view"))
+
+            # 4b. Ask my AI app: a summary to share with the user's own AI app, without people's names
+            page.click("text=Ask my AI app")
+            page.wait_for_selector("#askModal:not([hidden])")
+            shared = page.input_value("#askText")
+            self.assertIn("# Meeting summary", shared)
+            self.assertIn("| Organization |", shared)
+            for private in ("Dana Fox", "@northwind.example", "fake-token", "sk-test-key"):
+                self.assertNotIn(private, shared)
+            page.click("#btnAskCopy")
+            self.assertEqual(page.evaluate("navigator.clipboard.readText()"), shared)
+            self.assertIn("Copied", page.text_content("#askMsg"))
+            page.click("#btnAskClose")
+            self.assertTrue(page.is_hidden("#askModal"))
 
             # 5. Export a single-file dashboard
             with page.expect_download() as dl:
@@ -273,6 +313,59 @@ class BrowserApp(unittest.TestCase):
             self.assertEqual(sum("Work, Other" in w for w in whens), 1)
             self.assertEqual(len(whens), len(set(whens)), "a meeting is listed twice")
             self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_phone_gemini_free_key_one_tap(self):
+        ctx, page = self.context(**PHONE)
+        try:
+            page.goto(self.base)
+            open_step(page, "stepAI")
+            self.assertEqual(page.input_value("#aiProvider"), "gemini")         # the free option comes first
+            self.assertIn("human reviewers may read", page.text_content("#geminiNote"))
+            with page.expect_popup() as pop:
+                page.click("#btnGetKey")
+            self.assertTrue(pop.value.url.startswith("https://aistudio.google.com/apikey"))
+            pop.value.close()
+            page.evaluate("navigator.clipboard.writeText('  AIza-test-key  ')")
+            page.click("#btnPaste")
+            page.wait_for_selector("#aiDone:not([hidden])")
+            self.assertIn("gemini · gemini-9-flash", page.text_content("#chipAI"))   # a stable Flash model picked
+            post = [r for r in self.ai_requests if r[0] == "POST"][0]
+            self.assertEqual(post[2]["x-goog-api-key"], "AIza-test-key")         # trimmed, sent in a header
+            self.assertNotIn("key=", post[1])
+            open_step(page, "stepRun")
+            page.click('button:has-text("Analyze sample data")')
+            page.wait_for_selector(".cd .cd-kpi", timeout=30000)
+            self.assertIn("AI: gemini · gemini-9-flash", page.text_content(".cd-sub"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_paste_falls_back_to_typing_when_the_clipboard_is_unavailable(self):
+        ctx, page = self.context(clipboard=False, **PHONE)
+        try:
+            page.goto(self.base)
+            open_step(page, "stepAI")
+            page.click("#btnPaste")
+            page.wait_for_selector("#aiMsg.err", timeout=12000)        # gives up after a few seconds, never hangs
+            self.assertIn("Couldn't read the clipboard", page.text_content("#aiMsg"))
+            self.assertTrue(page.is_visible("#aiKey"))                           # manual entry opened
+            self.assertEqual(page.evaluate("document.activeElement.id"), "aiKey")
+        finally:
+            ctx.close()
+
+    def test_an_unanswered_clipboard_prompt_does_not_freeze_paste(self):
+        ctx, page = self.context(**PHONE)
+        try:
+            # like a phone whose "Allow paste?" prompt is never answered
+            page.add_init_script("navigator.clipboard.readText = () => new Promise(() => {});")
+            page.goto(self.base)
+            open_step(page, "stepAI")
+            page.click("#btnPaste")
+            page.wait_for_selector("#aiMsg.err", timeout=15000)
+            self.assertIn("Couldn't read the clipboard", page.text_content("#aiMsg"))
+            self.assertFalse(page.is_disabled("#btnPaste"))
         finally:
             ctx.close()
 

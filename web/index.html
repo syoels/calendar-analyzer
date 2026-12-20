@@ -74,23 +74,34 @@
         <div class="row">
           <div class="field narrow"><label for="aiProvider">Provider</label>
             <select id="aiProvider">
+              <option value="gemini">Gemini (free tier)</option>
               <option value="anthropic">Anthropic (Claude)</option>
               <option value="openai">OpenAI</option>
-              <option value="gemini">Google Gemini</option>
               <option value="openai-compatible">OpenAI-compatible</option>
             </select></div>
-          <div class="field"><label for="aiKey">API key</label><input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="Paste your key"></div>
         </div>
-        <div class="row" id="aiBaseRow" hidden>
-          <div class="field"><label for="aiBase">Base URL</label><input id="aiBase" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/v1"></div>
+        <ol class="keysteps" id="keySteps">
+          <li><button class="secondary" id="btnGetKey" type="button">Get a key ↗</button> <span class="hint" id="getKeyHint"></span></li>
+          <li>Copy the key there, come back, and tap <button id="btnPaste" type="button">Paste key</button></li>
+        </ol>
+        <div class="warn" id="geminiNote">
+          <b>About Gemini's free tier:</b> Google may use what the app sends (meeting titles, names, addresses) to improve its products, and human reviewers may read it. Google asks you not to send personal information on the free tier. For a private calendar, turn on billing for your key in Google AI Studio (Google then treats it as a paid service), use another provider, or skip AI. The rest of the app works without AI.
         </div>
-        <div class="row">
-          <div class="field"><label for="aiModel">Model</label><input id="aiModel" list="aiModels" autocomplete="off" spellcheck="false" placeholder="Tap “Load models”, or type one"><datalist id="aiModels"></datalist></div>
-          <button class="secondary" id="btnModels">Load models</button>
-        </div>
-        <select id="aiModelPick" hidden aria-label="Available models"></select>
+        <details class="sub" id="aiManual"><summary>Enter details by hand</summary>
+          <div class="row">
+            <div class="field"><label for="aiKey">API key</label><input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="Paste your key"></div>
+          </div>
+          <div class="row" id="aiBaseRow" hidden>
+            <div class="field"><label for="aiBase">Base URL</label><input id="aiBase" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/v1"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="aiModel">Model</label><input id="aiModel" list="aiModels" autocomplete="off" spellcheck="false" placeholder="Tap “Load models”, or type one"><datalist id="aiModels"></datalist></div>
+            <button class="secondary" id="btnModels" type="button">Load models</button>
+          </div>
+          <select id="aiModelPick" hidden aria-label="Available models"></select>
+          <div class="row"><button id="btnConnect" type="button">Connect &amp; test</button></div>
+        </details>
         <label class="check"><input type="checkbox" id="aiRemember"> Remember on this device</label>
-        <div class="row"><button id="btnConnect">Connect &amp; test</button></div>
         <p class="hint" id="aiHint"></p>
       </div>
       <div id="aiDone" hidden>
@@ -188,5 +199,22 @@
   <nav class="dashnav"><button class="link" id="btnBack">← All analyses</button></nav>
   <div id="dashboard"></div>
 </section>
+<!-- ─── Ask my AI app ───────────────────────────────────────────── -->
+<div class="modal" id="askModal" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="modal-card">
+    <header><b id="askTitle">Ask my AI app</b><button class="link" id="btnAskClose" type="button" aria-label="Close">✕</button></header>
+    <p class="muted">Get insights from the AI app you already use (Claude, Gemini, ChatGPT…) on your own subscription. No key needed. This shares a summary: organization names, categories, meeting counts and dates. No people's names, email addresses or meeting titles are included.</p>
+    <div class="row">
+      <button id="btnAskShare" type="button">Share to an app…</button>
+      <button class="secondary" id="btnAskCopy" type="button">Copy</button>
+    </div>
+    <p class="hint">After copying, open your AI app and paste it into a new chat:
+      <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a> ·
+      <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a> ·
+      <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></p>
+    <textarea id="askText" readonly aria-label="What will be shared"></textarea>
+    <div class="msg" id="askMsg" role="status"></div>
+  </div>
+</div>
 </body>
 </html>

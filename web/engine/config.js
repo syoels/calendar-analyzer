@@ -35,7 +35,7 @@ export const DEFAULTS = Object.freeze({
   },
   focus: { categories: [], organizations: [] },
   vis: { min_meetings: 2, last_meeting_days: 0 },
-  analysis: { context: "", batch_size: 10 },
+  analysis: { context: "", batch_size: 20 },
 });
 
 /** Keys a user may set (the web app's settings form and settings files). */

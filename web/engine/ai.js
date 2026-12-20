@@ -34,7 +34,7 @@ export const normalizeProvider = p => {
 const RETRY = new Set([429, 500, 502, 503, 504, 529]);
 
 export class AIClient {
-  constructor({ provider, model, apiKey = "", baseUrl = "", timeoutMs = 120000, maxRetries = 5, fetchImpl, sleep } = {}) {
+  constructor({ provider, model, apiKey = "", baseUrl = "", timeoutMs = 120000, maxRetries = 5, fetchImpl, sleep, onWait } = {}) {
     provider = normalizeProvider(provider);
     if (!PROVIDERS.includes(provider)) throw new AIError(`Unknown AI provider '${provider}'. Use one of: ${PROVIDERS.join(", ")}`);
     if (!model) throw new AIError("A model name is required.");
@@ -48,6 +48,7 @@ export class AIClient {
     this.maxRetries = maxRetries;
     this.fetch = fetchImpl || ((...a) => globalThis.fetch(...a));
     this.sleep = sleep || realSleep;
+    this.onWait = onWait || null;     // called with the wait (ms) when a rate limit makes us pause
   }
 
   /** From AI_* variables (Node: process.env), or null when AI_PROVIDER is unset. */
@@ -113,11 +114,14 @@ export class AIClient {
         throw new AIError(unreachable(this.provider, url, e));
       }
       if (res.ok) return res.json();
-      const detail = (await res.text().catch(() => "")).slice(0, 500);
+      const raw = await res.text().catch(() => "");
       if (RETRY.has(res.status) && attempt < this.maxRetries) {
-        await this.sleep(delay); delay = Math.min(delay * 2, 60000); continue;
+        // wait as long as the provider asks (free tiers say how long), else back off exponentially
+        const wait = Math.max(delay, retryHintMs(res.headers, raw));
+        if (this.onWait) this.onWait(wait);
+        await this.sleep(wait); delay = Math.min(delay * 2, 60000); continue;
       }
-      throw new AIError(`${this.provider} API error (${res.status}): ${detail}`);
+      throw new AIError(`${this.provider} API error (${res.status}): ${raw.slice(0, 500)}`);
     }
   }
 
@@ -147,6 +151,24 @@ export class AIClient {
     }
     return (data.data || []).map(m => m.id).filter(Boolean).sort();
   }
+}
+
+/**
+ * How long a provider asked us to wait, in ms (0 if it didn't say): a Retry-After header, or
+ * Google's RetryInfo "retryDelay" in the error body. Capped at 2 minutes.
+ */
+export function retryHintMs(headers, bodyText) {
+  let ms = 0;
+  const ra = headers && typeof headers.get === "function" ? headers.get("retry-after") : null;
+  if (ra && /^\d+(\.\d+)?$/.test(ra.trim())) ms = parseFloat(ra) * 1000;
+  try {
+    const details = JSON.parse(bodyText || "null")?.error?.details || [];
+    for (const d of details) {
+      const m = /^(\d+(?:\.\d+)?)s$/.exec(String(d.retryDelay || ""));
+      if (m) ms = Math.max(ms, parseFloat(m[1]) * 1000);
+    }
+  } catch { /* not JSON */ }
+  return Math.min(Math.round(ms), 120000);
 }
 
 async function fetchWithTimeout(doFetch, url, init, ms) {

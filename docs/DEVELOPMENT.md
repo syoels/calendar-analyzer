@@ -52,11 +52,12 @@ When you add a module, add a matching test file, and add a row to the table belo
 | `tests/js/ai.test.mjs` | `engine/ai.js`, `engine/analysis.js` | four provider wire formats, retries, timeouts, model listing, the rules for merging AI answers |
 | `tests/js/google.test.mjs` | `engine/google.js` | read-only scope, auth URL, redirect parsing and state check, paging, expiry |
 | `tests/js/calendars.test.mjs` | `pipeline.mergeCalendars`, the `calendar` column | several calendars together: merging, the same meeting in two calendars counted once, recurring instances kept apart, time order across time zones |
+| `tests/js/free-ai.test.mjs` | `engine/prompt.js`, rate-limit waits in `engine/ai.js`, batched research, `forms.pickDefaultModel` | "Ask my AI app" summary (no people, emails or titles; length-capped), fewer requests (20 meetings per request, research in one request), honouring the provider's wait hints, default model choice |
 | `tests/js/pipeline.test.mjs` | `engine/pipeline.js`, `engine/export.js` | full runs with and without AI, files, rebuild from CSV, export escaping and self-containment |
 | `tests/js/dashboard.test.mjs` | `dashboard.js` (pure parts) | filters (incl. the calendar filter), periods, summaries, KPIs, signals, safe markdown |
 | `tests/js/app.test.mjs` | `forms.js`, `cli.mjs` | settings form round trip, month ranges, CLI as a real process |
 | `tests/py/test_server.py` | `app.py`, `web/privacy.html`, `web/terms.html` | serves only `web/`, JS MIME types, no listings, localhost only, every page asset exists, privacy/terms pages linked and stating what Google's verification checks |
-| `tests/py/test_browser.py` | the whole app | phone end-to-end (Google sign-in → AI linking → analysis → dashboard → export), several calendars together (selection remembered, filter, no double counting), offline export, filters, forged sign-in, shared setup link |
+| `tests/py/test_browser.py` | the whole app | phone end-to-end (Google sign-in → AI linking → analysis → dashboard → export), several calendars together (selection remembered, filter, no double counting), Get a key → Paste key for Anthropic and Gemini (default model, free-tier note), Paste key's fallbacks (no clipboard access, a prompt never answered), "Ask my AI app" (content, copy), offline export, filters, forged sign-in, shared setup link |
 
 ## Test conventions
 

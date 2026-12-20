@@ -68,10 +68,12 @@ export async function runAnalysis(events, cfg, { ai = null, progress = () => {},
   if (engine) {
     const wanted = new Set(cfg.research.categories || []);
     const orgs = organizations.filter(o => !wanted.size || wanted.has(o.category)).slice(0, Math.max(0, Number(cfg.research.max_orgs) || 0));
-    for (let i = 0; i < orgs.length; i++) {
-      const o = orgs[i];
-      progress({ message: `AI is researching ${o.organization}…`, percent: 70 + Math.floor((15 * i) / Math.max(1, orgs.length)) });
-      research[o.organization] = await engine.researchOrg(o.organization, meetings.filter(m => m.organization === o.organization).map(m => m.title));
+    for (let i = 0; i < orgs.length; i += 10) {   // 10 organizations per request
+      const chunk = orgs.slice(i, i + 10);
+      progress({ message: `AI is researching organizations (${Math.min(i + 10, orgs.length)}/${orgs.length})…`,
+        percent: 70 + Math.floor((15 * i) / Math.max(1, orgs.length)) });
+      Object.assign(research, await engine.researchOrgs(chunk.map(o => ({ name: o.organization,
+        examples: meetings.filter(m => m.organization === o.organization).map(m => m.title) }))));
     }
   }
 

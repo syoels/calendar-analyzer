@@ -20,7 +20,7 @@ python app.py
 Either way, the page walks you through everything:
 
 1. **Connect Google Calendar.** Step-by-step instructions to create a free Google *Client ID* (about 5 minutes, once). The page shows the exact values to paste. Then sign in.
-2. **Connect an AI (optional).** Pick a provider, paste a key, tap *Load models*, pick one, *Connect & test*.
+2. **Connect an AI (optional).** Pick a provider, tap **Get a key** (it opens the provider's key page), copy the key, come back and tap **Paste key**. The app picks a model and tests the connection. Google Gemini has a free tier; see the privacy note below.
 3. **Your settings (optional).** Who you are, your colleagues, your categories, organizations to highlight. *Export* and *Import* move them between devices.
 4. **Choose one or more calendars and the dates, then tap Analyze.** Calendars you pick are analysed together. A meeting that appears in several of them counts once. The dashboard opens when it's done.
 
@@ -52,6 +52,10 @@ Tap any organization for its details: research (with AI), people, and every meet
 | Statistical summary | Written analytical notes |
 
 With AI connected, event titles, times, attendees and short descriptions go **directly from your device to the provider you chose**. Your key is kept only for the browser tab, unless you tick *Remember on this device*.
+
+**Gemini's free tier:** Google may use what's sent to improve its products, human reviewers may read it, and Google asks users not to send personal information on the free tier. For private calendars, turn on billing for the key in Google AI Studio, use another provider, or skip AI. The app shows this note next to the Gemini option.
+
+**No key at all: "Ask my AI app".** In the dashboard, **✨ Ask my AI app** prepares a question with a summary of your meetings and shares it to the AI app you already use, such as Claude, Gemini or ChatGPT, on your own subscription. It shares organization names, categories, meeting counts and dates, but no people's names, email addresses or meeting titles. The answer appears in that app.
 
 ## Sharing a setup
 

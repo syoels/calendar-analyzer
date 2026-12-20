@@ -114,6 +114,10 @@ export class FakeAI {
       return JSON.stringify(out);
     }
     if (user.startsWith("Organization:")) return "```json\n" + JSON.stringify(this.research) + "\n```";
+    if (user.startsWith("Organizations:")) {
+      const names = user.split("\n\n")[0].split("\n").slice(1).map(l => l.replace(/^- /, "").replace(/ \(seen in:.*\)$/, ""));
+      return "```json\n" + JSON.stringify(Object.fromEntries(names.map(n => [n, this.research]))) + "\n```";
+    }
     if (user.includes("statistical summary")) return this.notes;
     return "ok";
   }
