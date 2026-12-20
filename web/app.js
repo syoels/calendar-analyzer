@@ -6,6 +6,7 @@ import { analysisFiles, dashboardData, mergeCalendars, runAnalysis, slugify } fr
 import { buildDashboardHtml } from "./engine/export.js";
 import { formToSettings, monthRange, pickDefaultModel, presetMonths, settingsToForm } from "./forms.js";
 import { buildAskPrompt } from "./engine/prompt.js";
+import { createZip } from "./engine/zip.js";
 import * as store from "./store.js";
 
 const $ = id => document.getElementById(id);
@@ -58,6 +59,7 @@ async function route() {
   $("dashView").hidden = true;
   $("home").hidden = false;
   document.title = "Calendar Analyzer";
+  loadPast();
 }
 
 // ─── Status ─────────────────────────────────────────────────────
@@ -412,12 +414,12 @@ async function showDashboard(id) {
   const r = rec.result;
   const name = r.meta.calendar_name || "calendar";
   document.title = `${name} · Calendar Analyzer`;
-  const files = analysisFiles(r);
   dashboard = window.CalendarDashboard.mount($("dashboard"), dashboardData(r), {
     actions: [
       { label: "✨ Ask my AI app", onClick: () => openAsk(r) },
-      { label: "Save dashboard file", onClick: () => exportDashboard(r) },
-      ...Object.keys(files).filter(f => f !== "raw_events.json").map(f => ({ label: f, onClick: () => download(f, files[f], f.endsWith(".csv") ? "text/csv" : f.endsWith(".json") ? "application/json" : "text/markdown") })),
+      { menu: true, label: "Save snapshot", hint: "The whole dashboard in one file. Opens offline; keep it or send it", onClick: () => exportDashboard(r) },
+      { menu: true, label: "Download data (.zip)", hint: "Advanced: all tables and notes, for spreadsheets or the command line", onClick: () => downloadData(r) },
+      { menu: true, danger: true, label: "Delete this analysis", hint: "Removes it from this device", onClick: () => deleteAnalysis(id) },
     ],
   });
   scrollTo(0, 0);
@@ -427,7 +429,18 @@ async function exportDashboard(result) {
   const [d3, js, css] = await Promise.all(["vendor/d3.v7.min.js", "dashboard.js", "dashboard.css"].map(p => fetch(p).then(r => r.text())));
   const name = result.meta.calendar_name || "calendar";
   const html = buildDashboardHtml({ d3, dashboardJs: js, dashboardCss: css }, dashboardData(result), `${name} · dashboard`);
-  download(`${slugify(name)}-dashboard.html`, html, "text/html");
+  download(`${slugify(name)}-snapshot.html`, html, "text/html");
+}
+
+function downloadData(result) {
+  const name = result.meta.calendar_name || "calendar";
+  download(`${slugify(name)}-data.zip`, createZip(analysisFiles(result)), "application/zip");
+}
+
+async function deleteAnalysis(id) {
+  if (!confirm("Delete this analysis from this device?")) return;
+  await store.analyses.remove(id);
+  location.hash = "#/";
 }
 
 function download(name, text, type) {

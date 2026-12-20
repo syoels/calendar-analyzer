@@ -15,6 +15,15 @@
 .cd .cd-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .cd .cd-btn { background: var(--panel); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 12px; font-size: 13px; }
 .cd .cd-btn:hover { border-color: var(--accent); }
+.cd .cd-actions { position: relative; }
+.cd .cd-menubtn { min-width: 40px; font-size: 16px; line-height: 1; font-weight: 700; }
+.cd .cd-menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: min(300px, 100%);
+  background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); padding: 6px; }
+.cd .cd-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; color: inherit; font: inherit; cursor: pointer; }
+.cd .cd-menu button:hover, .cd .cd-menu button:focus-visible { background: var(--line); outline: none; }
+.cd .cd-menu b { display: block; font-size: 14px; font-weight: 600; }
+.cd .cd-menu small { display: block; font-size: 12px; opacity: .7; margin-top: 2px; }
+.cd .cd-menu .danger b { color: #e5484d; }
 
 /* Filters */
 .cd .cd-filters { position: sticky; top: 0; z-index: 5; background: rgba(11,17,32,.96); backdrop-filter: blur(6px);

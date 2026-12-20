@@ -39,7 +39,7 @@ One dashboard, with filters that apply to every view: period, categories, calend
 | **Organizations / People** | Sortable lists |
 | **Notes** | A summary of what changed; written by the AI when one is connected |
 
-Tap any organization for its details: research (with AI), people, and every meeting. **Save dashboard file** gives you the whole dashboard as one HTML file. It opens offline on any device and can be sent to someone as is. CSV files (`meetings.csv`, `organizations.csv`, `personas.csv`) are one tap away.
+Tap any organization for its details: research (with AI), people, and every meeting. The **⋮** menu has **Save snapshot**, which gives you the whole dashboard as one HTML file. It opens offline on any device and can be sent to someone as is. Your analyses live only in this browser, so a snapshot is also your backup. **Download data (.zip)** holds every table and note (`meetings.csv`, `organizations.csv`, `personas.csv`, `notes.md`, …), for spreadsheets or the command line.
 
 ### With and without AI
 

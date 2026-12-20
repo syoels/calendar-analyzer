@@ -4,7 +4,7 @@
  *
  *   CalendarDashboard.mount(element, data, options) → { destroy() }
  *     data:    { meta, meetings, research, researchFields, notes, config }   (pipeline.dashboardData)
- *     options: { standalone, actions: [{ label, onClick }] }
+ *     options: { standalone, actions: [{ label, onClick, menu?, hint?, danger? }] }  (menu: in the ⋮ menu)
  *
  * Needs d3 v7 (global `d3`) for charts. Pure helpers are exposed as CalendarDashboard._internals
  * so they can be tested without a browser.
@@ -312,16 +312,51 @@
     tip.className = "cd-tip";
     document.body.appendChild(tip);
 
-    // actions
+    // actions: main ones are buttons; { menu: true } ones go in the ⋮ menu
     const actions = (options.actions || []).slice();
     if (options.standalone) {
-      actions.push({ label: "Download meetings.csv", onClick: () => download("meetings.csv", toCSV(data.meetings || [], Object.keys((data.meetings || [])[0] || {})), "text/csv") });
+      actions.push({ menu: true, label: "Download meetings.csv", hint: "The meetings table, for a spreadsheet",
+        onClick: () => download("meetings.csv", toCSV(data.meetings || [], Object.keys((data.meetings || [])[0] || {})), "text/csv") });
     }
-    actions.forEach(a => {
+    const bar = $(".cd-actions");
+    actions.filter(a => !a.menu).forEach(a => {
       const b = document.createElement("button");
       b.className = "cd-btn"; b.type = "button"; b.textContent = a.label; b.onclick = a.onClick;
-      $(".cd-actions").appendChild(b);
+      bar.appendChild(b);
     });
+    const menuItems = actions.filter(a => a.menu);
+    let closeMenu = () => {};
+    if (menuItems.length) {
+      const btn = document.createElement("button");
+      btn.className = "cd-btn cd-menubtn"; btn.type = "button"; btn.textContent = "⋮";
+      btn.setAttribute("aria-label", "More"); btn.setAttribute("aria-haspopup", "menu"); btn.setAttribute("aria-expanded", "false");
+      const menu = document.createElement("div");
+      menu.className = "cd-menu"; menu.setAttribute("role", "menu"); menu.hidden = true;
+      menuItems.forEach(a => {
+        const it = document.createElement("button");
+        it.type = "button"; it.setAttribute("role", "menuitem");
+        if (a.danger) it.className = "danger";
+        it.innerHTML = `<b>${esc(a.label)}</b>${a.hint ? `<small>${esc(a.hint)}</small>` : ""}`;
+        it.onclick = () => { closeMenu(); a.onClick(); };
+        menu.appendChild(it);
+      });
+      const onDoc = e => { if (!menu.contains(e.target) && e.target !== btn) closeMenu(); };
+      const onKey = e => { if (e.key === "Escape") { closeMenu(); btn.focus(); } };
+      closeMenu = () => {
+        menu.hidden = true; btn.setAttribute("aria-expanded", "false");
+        document.removeEventListener("click", onDoc, true); document.removeEventListener("keydown", onKey);
+      };
+      btn.onclick = () => {
+        if (!menu.hidden) return closeMenu();
+        menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+        document.addEventListener("click", onDoc, true); document.addEventListener("keydown", onKey);
+        const first = menu.querySelector("button"); if (first) first.focus();
+      };
+      const wrap = document.createElement("div");
+      wrap.className = "cd-menuwrap";
+      wrap.append(btn, menu);
+      bar.appendChild(wrap);
+    }
 
     // filters
     el.querySelectorAll("[data-f]").forEach(inp => {
@@ -675,7 +710,7 @@
     return {
       openOrg,
       setView(id) { state.view = id; renderView(); },
-      destroy() { if (ro) ro.disconnect(); document.removeEventListener("keydown", onKey); tip.remove(); el.innerHTML = ""; el.classList.remove("cd", "sheet-open"); },
+      destroy() { closeMenu(); if (ro) ro.disconnect(); document.removeEventListener("keydown", onKey); tip.remove(); el.innerHTML = ""; el.classList.remove("cd", "sheet-open"); },
     };
   }
 

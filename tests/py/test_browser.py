@@ -12,6 +12,7 @@ import json
 import pathlib
 import shutil
 import tempfile
+import zipfile
 import os
 import re
 import threading
@@ -67,6 +68,12 @@ def fake_ai_text(user):
     if "statistical summary" in user:
         return "## Fake AI notes\n- something worth attention"
     return "ok"
+
+
+def menu(page, item):
+    """Open the dashboard's ⋮ menu and choose an item."""
+    page.click(".cd-menubtn")
+    page.click(f'.cd-menu [role=menuitem]:has-text("{item}")')
 
 
 def open_step(page, step_id):
@@ -248,22 +255,59 @@ class BrowserApp(unittest.TestCase):
             page.click("#btnAskClose")
             self.assertTrue(page.is_hidden("#askModal"))
 
-            # 5. Export a single-file dashboard
+            # 5. Only "Ask my AI app" and ⋮ are in the header; the rest is in the menu
+            visible = [b.text_content().strip() for b in page.locator(".cd-actions button").all() if b.is_visible()]
+            self.assertEqual(visible, ["✨ Ask my AI app", "⋮"])
+            page.click(".cd-menubtn")
+            items = page.locator(".cd-menu [role=menuitem] b").all_text_contents()
+            self.assertEqual(items, ["Save snapshot", "Download data (.zip)", "Delete this analysis"])
+            box = page.locator(".cd-menu").bounding_box()                    # fully on screen at 390px
+            self.assertGreaterEqual(box["x"], 0)
+            self.assertLessEqual(box["x"] + box["width"], 390)
+            page.keyboard.press("Escape")
+            self.assertTrue(page.is_hidden(".cd-menu"))
+            page.click(".cd-menubtn")
+            page.click(".cd h1")                                              # tapping elsewhere closes it
+            self.assertTrue(page.is_hidden(".cd-menu"))
+
+            # 6. Save snapshot: one offline file with the dashboard
             with page.expect_download() as dl:
-                page.click("text=Save dashboard file")
-            path = dl.value.path()
-            self.assertTrue(dl.value.suggested_filename.endswith("-dashboard.html"))
-            with open(path, encoding="utf-8") as f:
+                menu(page, "Save snapshot")
+            self.assertTrue(dl.value.suggested_filename.endswith("-snapshot.html"), dl.value.suggested_filename)
+            with open(dl.value.path(), encoding="utf-8") as f:
                 exported = f.read()
             self.assertIn("CalendarDashboard.mount", exported)
             self.assertNotIn("sk-test-key", exported)
             self.assertNotIn("fake-token", exported)
 
-            # 6. Back home: the analysis is saved on the device, and survives a reload
+            # 7. Download data: one zip with all the tables and notes
+            with page.expect_download() as dl:
+                menu(page, "Download data")
+            self.assertTrue(dl.value.suggested_filename.endswith("-data.zip"), dl.value.suggested_filename)
+            with zipfile.ZipFile(dl.value.path()) as z:
+                self.assertIsNone(z.testzip())
+                names = set(z.namelist())
+                self.assertTrue({"meetings.csv", "organizations.csv", "personas.csv", "notes.md", "metadata.json"} <= names, names)
+                self.assertTrue(z.read("meetings.csv").decode().startswith("timestamp,"))
+                self.assertIn("Fake AI notes", z.read("notes.md").decode())
+                self.assertNotIn(b"sk-test-key", b"".join(z.read(n) for n in names))
+
+            # 8. Back home: the analysis is saved on the device, and survives a reload
             page.click("#btnBack")
             page.reload()
             page.wait_for_selector("#past .past")
             self.assertIn("Work", page.text_content("#past"))
+
+            # 9. Delete it from the dashboard's menu (after confirming)
+            page.click("#past [data-open]")
+            page.wait_for_selector(".cd .cd-kpi")
+            page.once("dialog", lambda d: d.dismiss())                     # "Cancel" keeps it
+            menu(page, "Delete this analysis")
+            self.assertTrue(page.is_visible(".cd .cd-kpi"))
+            page.once("dialog", lambda d: d.accept())
+            menu(page, "Delete this analysis")
+            page.wait_for_selector("#home:not([hidden])")
+            self.assertTrue(page.is_hidden("#pastWrap"))
             self.assertEqual(self.errors, [])
         finally:
             ctx.close()
@@ -376,7 +420,7 @@ class BrowserApp(unittest.TestCase):
             page.click("text=Try it with fictional sample data")
             page.wait_for_selector(".cd .cd-kpi", timeout=30000)
             with page.expect_download() as dl:
-                page.click("text=Save dashboard file")
+                menu(page, "Save snapshot")
             tmp = tempfile.mkdtemp()
             path = os.path.join(tmp, dl.value.suggested_filename)
             dl.value.save_as(path)
@@ -390,6 +434,9 @@ class BrowserApp(unittest.TestCase):
                 with self.subTest(view=view):
                     offline.click(f'.cd-tab[data-view="{view}"]', timeout=5000)
                     self.assertFalse(offline.is_visible(".cd-empty"), view)
+            # the saved file has its own ⋮ menu, with the data download
+            offline.click(".cd-menubtn")
+            self.assertIn("Download meetings.csv", offline.text_content(".cd-menu"))
             self.assertEqual(self.errors, [])
         finally:
             ctx.close()
